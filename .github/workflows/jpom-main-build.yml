@@ -1,0 +1,83 @@
+name: Jpom build on main
+
+# push 到 main：先跑前后端测试，全部通过后再触发 NAS 上的 Jpom 构建部署
+# pull_request：只跑测试，不触发部署
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: jpom-main-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-frontend:
+    name: Frontend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm typecheck
+
+  test-backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -f backend/pom.xml -s backend/.mvn/settings.xml -B test
+
+  trigger:
+    name: Trigger Jpom deploy
+    needs: [test-frontend, test-backend]
+    if: ${{ github.event_name == 'push' && !github.event.deleted && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Queue build
+        shell: bash
+        env:
+          JPOM_TRIGGER_URL: ${{ secrets.JPOM_MOYU_TRIGGER_URL }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$JPOM_TRIGGER_URL" =~ ^https://[a-zA-Z0-9.-]+(:[0-9]+)?/api/build2/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+$ ]]; then
+            echo "::error::Jpom trigger Secret is missing or has an unexpected format."
+            exit 1
+          fi
+          response="$(mktemp)"
+          trap 'rm -f "$response"' EXIT
+          if ! curl --disable --silent --fail --proto '=https' \
+            --connect-timeout 10 --max-time 30 \
+            --get --data-urlencode 'useQueue=true' \
+            --data-urlencode "buildRemark=GitHub main ${GITHUB_SHA:0:12}" \
+            --output "$response" -- "$JPOM_TRIGGER_URL"; then
+            echo "::error::Could not reach the Jpom trigger or Jpom returned an HTTP error."
+            exit 1
+          fi
+          if ! jq -e '(.code | tostring) == "200"' "$response" >/dev/null 2>&1; then
+            echo "::error::Jpom did not confirm the trigger. Check Jpom history."
+            exit 1
+          fi
+          printf 'Jpom accepted the moyu-arcade request for main %s. Check Jpom for the build result.\n' "${GITHUB_SHA:0:12}"
