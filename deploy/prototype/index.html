@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>摸鱼小栈 · MoyuArcade</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-subtle: #efece5;
+      --surface-hover: #f9f8f5;
+      --border: #e3dfd6;
+      --border-strong: #cfc9bc;
+      --text: #1b1a17;
+      --text-secondary: #5e5b54;
+      --text-muted: #8a867d;
+      --accent: #c84b31;
+      --accent-hover: #b33f27;
+      --accent-soft: #f9ebe7;
+      --ok: #2d6a4f;
+      --ok-soft: #eaf3ee;
+      --warn: #8c5a14;
+      --warn-soft: #f7efe2;
+      --art-bg: #f1eee7;
+      --art-ink: #2b2925;
+      --art-muted: #b8b2a6;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-hover: 0 8px 24px rgba(27, 26, 23, 0.06);
+      --shadow-modal: 0 24px 64px rgba(17, 16, 14, 0.28);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #141413;
+      --surface: #1c1c1a;
+      --surface-subtle: #242421;
+      --surface-hover: #22221f;
+      --border: #2e2d29;
+      --border-strong: #42403a;
+      --text: #f0ede6;
+      --text-secondary: #a8a399;
+      --text-muted: #78746b;
+      --accent: #df6146;
+      --accent-hover: #e87259;
+      --accent-soft: rgba(223, 97, 70, 0.14);
+      --ok: #68b893;
+      --ok-soft: rgba(104, 184, 147, 0.12);
+      --warn: #d4a359;
+      --warn-soft: rgba(212, 163, 89, 0.12);
+      --art-bg: #22211e;
+      --art-ink: #e8e4dc;
+      --art-muted: #4f4c45;
+      --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.56);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      transition: background 200ms var(--ease), color 200ms var(--ease);
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    svg.icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    /* Signature seal mark */
+    .brand-seal {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-left: 2px;
+    }
+
+    .search-wrap {
+      flex: 1;
+      max-width: 340px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      height: 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 34px 0 34px;
+      font-size: 13px;
+      transition: border-color 150ms var(--ease);
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+    .search-kbd {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 5px;
+      line-height: 18px;
+      background: var(--bg);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-icon {
+      width: 34px;
+      padding: 0;
+      justify-content: center;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    /* Editorial Intro */
+    .intro {
+      padding: 40px 0 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .intro h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .intro p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 520px;
+    }
+    .intro-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-bottom: 2px;
+    }
+    .intro-meta b {
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-right: 3px;
+    }
+    .meta-sep {
+      width: 1px;
+      height: 12px;
+      background: var(--border-strong);
+    }
+
+    /* Filter Bar — quiet underline tabs */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      position: relative;
+      height: 40px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: color 150ms var(--ease);
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .toggles {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 8px;
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle input {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    /* Recent / Favorite Strip */
+    .shelf {
+      margin-bottom: 28px;
+    }
+    .shelf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .shelf-head h2 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .shelf-head button {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .shelf-head button:hover { color: var(--text); }
+    .shelf-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .shelf-item {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      transition: border-color 150ms var(--ease);
+    }
+    .shelf-item:hover { border-color: var(--border-strong); }
+    .shelf-item span.idx {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Main Grid */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .section-head span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hover);
+    }
+    .card-art {
+      height: 148px;
+      background: var(--art-bg);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .card-art svg.artwork {
+      width: 100%;
+      height: 100%;
+      transition: transform 260ms var(--ease);
+    }
+    .card:hover .card-art svg.artwork {
+      transform: scale(1.03);
+    }
+    .art-index {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .fav-btn {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      background: color-mix(in srgb, var(--surface) 78%, transparent);
+      border: 1px solid transparent;
+      transition: color 150ms var(--ease), background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .fav-btn:hover {
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    .fav-btn.active {
+      color: var(--accent);
+    }
+    .fav-btn.active svg {
+      fill: var(--accent);
+    }
+
+    .demo-dot {
+      position: absolute;
+      bottom: 10px;
+      left: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ok);
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .demo-dot::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+    }
+    .card-title:hover { color: var(--accent); }
+    .card-cat {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      flex: 1;
+      margin-bottom: 6px;
+    }
+    .card-foot {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-license {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .lic-pill {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .lic-ok { background: var(--ok-soft); color: var(--ok); }
+    .lic-attr { background: var(--surface-subtle); color: var(--text-secondary); }
+    .lic-pending { background: var(--warn-soft); color: var(--warn); }
+
+    .play-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      margin: -4px -8px;
+      border-radius: var(--radius-sm);
+      transition: color 150ms var(--ease), background 150ms var(--ease);
+    }
+    .play-link:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .play-link.is-demo { color: var(--accent); }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      margin-top: 56px;
+      padding: 20px 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .kbd-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .kbd-hint kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      margin-right: 3px;
+    }
+
+    /* Player Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 14, 12, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 180ms var(--ease);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .player-shell {
+      width: 100%;
+      max-width: 980px;
+      height: min(88vh, 740px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-modal);
+    }
+    .player-bar {
+      height: 52px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .player-left, .player-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .player-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .player-stage {
+      flex: 1;
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .player-frame {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      transition: width 240ms var(--ease);
+    }
+    .player-stage.portrait .player-frame {
+      width: 410px;
+      max-width: 100%;
+    }
+    .player-foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Boss Key Overlay — calm internal doc disguise */
+    .boss-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #fafafa;
+      color: #1f2328;
+      display: none;
+      padding: 36px 48px;
+      overflow: auto;
+    }
+    .boss-overlay.open { display: block; }
+    .boss-wrap { max-width: 960px; margin: 0 auto; }
+    .boss-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid #d8dee4;
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+    }
+    .boss-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .boss-header p { font-size: 12px; color: #656d76; margin-top: 4px; }
+    .boss-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #fff;
+      border: 1px solid #d8dee4;
+    }
+    .boss-table th, .boss-table td {
+      border-bottom: 1px solid #e6ebf0;
+      padding: 11px 14px;
+      text-align: left;
+    }
+    .boss-table th {
+      background: #f6f8fa;
+      font-weight: 600;
+      color: #57606a;
+      font-size: 12px;
+    }
+    .boss-tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      border: 1px solid #d0d7de;
+      background: #f6f8fa;
+      color: #24292f;
+    }
+    .boss-doc {
+      background: #fff;
+      border: 1px solid #d8dee4;
+      border-radius: 6px;
+      padding: 28px 32px;
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.85;
+      color: #24292f;
+    }
+    .boss-image-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .boss-image-wrap img {
+      max-width: 100%;
+      border-radius: 4px;
+      border: 1px solid #d8dee4;
+    }
+    .boss-overlay.image-full {
+      padding: 0;
+      background: #000;
+    }
+    .boss-overlay.image-full .boss-wrap {
+      max-width: none;
+      margin: 0;
+      position: relative;
+    }
+    .boss-overlay.image-full .boss-image-wrap img {
+      width: 100%;
+      height: 100vh;
+      object-fit: cover;
+      border: none;
+      border-radius: 0;
+      display: block;
+    }
+    .boss-image-exit {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: #fff;
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.2);
+      opacity: 0.25;
+      transition: opacity 150ms ease;
+    }
+    .boss-image-exit:hover { opacity: 0.95; }
+
+    /* Boss Settings Modal */
+    .settings-shell {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .settings-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .settings-head h2 { font-size: 15px; font-weight: 600; }
+    .settings-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .settings-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .field-hint { font-size: 11px; color: var(--text-muted); }
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .field-textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
+    .field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .preset-btn {
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12px;
+      color: var(--text-secondary);
+      transition: all 150ms var(--ease);
+    }
+    .preset-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .row-editor { display: flex; flex-direction: column; gap: 8px; }
+    .row-edit-item {
+      display: grid;
+      grid-template-columns: 1fr 1.8fr 0.8fr 0.9fr 28px;
+      gap: 6px;
+      align-items: center;
+    }
+    .row-edit-item input { padding: 6px 8px; font-size: 12px; }
+    .row-del-btn {
+      width: 28px; height: 28px; border-radius: 6px;
+      display: grid; place-items: center; color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+    .row-del-btn:hover { color: var(--accent); background: var(--accent-soft); }
+    .upload-box {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      background: var(--bg);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .upload-preview {
+      margin-top: 10px;
+      max-height: 150px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .header-inner { flex-wrap: wrap; height: auto; padding: 10px 0; gap: 10px; }
+      .search-wrap { order: 3; max-width: none; width: 100%; }
+      .search-kbd { display: none; }
+      .intro { padding: 28px 0 20px; }
+      .intro h1 { font-size: 22px; }
+      .grid { grid-template-columns: 1fr; }
+      .btn-label-hide { display: none; }
+      .modal-backdrop { padding: 0; }
+      .player-shell { height: 100vh; border-radius: 0; border: none; }
+      .player-stage { padding: 8px; }
+      .boss-overlay { padding: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand" id="brandHome" title="回到全部游戏">
+        <div class="brand-seal" aria-hidden="true">栈</div>
+        <div>
+          <span class="brand-name">摸鱼小栈</span>
+          <span class="brand-sub">MoyuArcade</span>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+        <input id="searchInput" class="search-input" type="search" placeholder="搜索游戏、分类或作者" autocomplete="off" />
+        <span class="search-kbd mono">/</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="randomBtn" class="btn btn-primary" title="随机启动一款游戏 (R)">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>
+          <span class="btn-label-hide">随机一局</span>
+        </button>
+        <button id="themeBtn" class="btn btn-icon" title="切换主题" aria-label="切换主题"></button>
+        <button id="bossBtn" class="btn" title="老板键伪装 (Esc)">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span class="btn-label-hide">老板键</span>
+        </button>
+        <button id="bossConfigBtn" class="btn btn-icon" title="自定义老板键" aria-label="自定义老板键">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <div>
+        <h1>几款顺手的中文开源小游戏</h1>
+        <p>挑了些打开就能玩的经典与近几年热门作品，统一放在独立沙箱里运行。不用装插件，没有广告，也清楚标注了每款游戏的开源协议。</p>
+      </div>
+      <div class="intro-meta">
+        <span><b id="statTotal">0</b>候选收录</span>
+        <span class="meta-sep"></span>
+        <span><b id="statPermissive">0</b>宽松协议</span>
+        <span class="meta-sep"></span>
+        <span><b id="statFav">0</b>已收藏</span>
+      </div>
+    </section>
+
+    <section class="filter-bar">
+      <div id="catList" class="tabs" role="tablist"></div>
+      <div class="toggles">
+        <label class="toggle"><input id="mobileOnly" type="checkbox" /> 适配手机</label>
+        <label class="toggle"><input id="permissiveOnly" type="checkbox" /> 仅看 MIT / Apache</label>
+      </div>
+    </section>
+
+    <section id="recentSection" class="shelf" style="display:none;">
+      <div class="shelf-head">
+        <h2>
+          <svg class="icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          最近游玩
+        </h2>
+        <button id="clearRecentBtn">清空</button>
+      </div>
+      <div id="recentRow" class="shelf-row"></div>
+    </section>
+
+    <section id="favSection" class="shelf" style="display:none;">
+      <div class="shelf-head">
+        <h2>
+          <svg class="icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><polygon points="12 3 14.9 8.9 21.5 9.8 16.7 14.4 17.8 21 12 17.8 6.2 21 7.3 14.4 2.5 9.8 9.1 8.9 12 3"/></svg>
+          已收藏
+        </h2>
+      </div>
+      <div id="favRow" class="shelf-row"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2 id="gridTitle">全部游戏</h2>
+        <span id="gridCount"></span>
+      </div>
+      <div id="gameGrid" class="grid"></div>
+    </section>
+
+    <footer class="footer">
+      <div>摸鱼小栈 MoyuArcade · 可交互原型 v1.1</div>
+      <div class="kbd-hint">
+        <span><kbd>/</kbd>搜索</span>
+        <span><kbd>R</kbd>随机</span>
+        <span id="footerBossHint"><kbd>Esc</kbd>老板键</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Player Modal -->
+  <div id="playerModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="playerShell" class="player-shell">
+      <div class="player-bar">
+        <div class="player-left">
+          <button id="closePlayerBtn" class="btn">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <span class="btn-label-hide">返回</span>
+          </button>
+          <div class="player-title">
+            <span id="playerName"></span>
+            <span id="playerLicenseBadge" class="lic-pill"></span>
+          </div>
+        </div>
+        <div class="player-right">
+          <button id="reloadPlayerBtn" class="btn" title="重新开始">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="btn-label-hide">重开</span>
+          </button>
+          <button id="portraitToggleBtn" class="btn" title="切换竖屏预览">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+            <span class="btn-label-hide">竖屏</span>
+          </button>
+          <button id="fullscreenBtn" class="btn btn-icon" title="全屏" aria-label="全屏">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="playerStage" class="player-stage"></div>
+      <div class="player-foot">
+        <div id="playerSource"></div>
+        <div id="playerTip"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boss Key Settings Modal -->
+  <div id="bossSettingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="settings-shell">
+      <div class="settings-head">
+        <h2>自定义老板键</h2>
+        <button id="closeBossSettingsBtn" class="btn btn-icon" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <div class="field-group">
+          <span class="field-label">职业预设模板（点击一键套用）</span>
+          <div class="preset-row" id="bossPresetRow"></div>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="field-label" for="bossModeSelect">伪装形式</label>
+            <select id="bossModeSelect" class="field-select">
+              <option value="table">数据表格</option>
+              <option value="doc">文档正文</option>
+              <option value="image">本地截图（全屏）</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="bossHotkeySelect">触发快捷键</label>
+            <select id="bossHotkeySelect" class="field-select">
+              <option value="Escape">Esc</option>
+              <option value="Alt+B">Alt + B</option>
+              <option value="Ctrl+Shift+X">Ctrl + Shift + X</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="bossTabTitleInput">浏览器标签页标题（触发时自动替换）</label>
+          <input id="bossTabTitleInput" class="field-input" type="text" placeholder="例如：Q4 周报 - 在线协作" />
+        </div>
+
+        <div id="bossTextMetaFields" class="field-row-2">
+          <div class="field-group">
+            <label class="field-label" for="bossHeadingInput">页面标题</label>
+            <input id="bossHeadingInput" class="field-input" type="text" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="bossSubtitleInput">副标题 / 更新信息</label>
+            <input id="bossSubtitleInput" class="field-input" type="text" />
+          </div>
+        </div>
+
+        <div id="bossTableEditor" class="field-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="field-label">表格内容（可增删改）</span>
+            <button id="bossAddRowBtn" class="btn" style="height:26px;font-size:12px;padding:0 8px;">+ 添加一行</button>
+          </div>
+          <div id="bossRowList" class="row-editor"></div>
+        </div>
+
+        <div id="bossDocEditor" class="field-group" style="display:none;">
+          <label class="field-label" for="bossDocInput">文档正文</label>
+          <textarea id="bossDocInput" class="field-textarea" placeholder="粘贴你的会议纪要、方案草稿或学习笔记…"></textarea>
+        </div>
+
+        <div id="bossImageEditor" class="field-group" style="display:none;">
+          <span class="field-label">上传工作界面截图（仅存当前浏览器，不上传服务器）</span>
+          <div class="upload-box">
+            <input id="bossImageInput" type="file" accept="image/*" style="font-size:12px;" />
+            <div class="field-hint" style="margin-top:6px;">建议上传你平时常用的 Excel / 文档 / 系统截图，按老板键即可全屏替换。</div>
+            <img id="bossImagePreview" class="upload-preview" style="display:none;" alt="预览" />
+          </div>
+        </div>
+      </div>
+      <div class="settings-foot">
+        <button id="bossResetBtn" class="btn">恢复默认</button>
+        <div style="display:flex;gap:8px;">
+          <button id="bossPreviewBtn" class="btn">预览伪装</button>
+          <button id="bossSaveBtn" class="btn btn-primary">保存配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boss Key Overlay -->
+  <div id="bossOverlay" class="boss-overlay">
+    <div id="bossContentWrap" class="boss-wrap"></div>
+  </div>
+
+  <script>
+    const ICON_SUN = '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>';
+    const ICON_MOON = '<svg class="icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+    const ICON_STAR = '<svg class="icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><polygon points="12 3 14.9 8.9 21.5 9.8 16.7 14.4 17.8 21 12 17.8 6.2 21 7.3 14.4 2.5 9.8 9.1 8.9 12 3"/></svg>';
+    const ICON_ARROW_RIGHT = '<svg class="icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
+
+    // Tailored minimal SVG artwork — one cohesive paper-and-ink language across all 10 cards
+    function gameArtwork(slug) {
+      const ink = 'var(--art-ink)';
+      const mute = 'var(--art-muted)';
+      const red = 'var(--accent)';
+      const map = {
+        'life-restart': `<svg class="artwork" viewBox="0 0 280 148" fill="none">
+          <path d="M54 96 C95 96, 108 50, 152 50 C188 50, 200 72, 232 42" stroke="${ink}" stroke-width="2"/>
+          <path d="M54 96 C102 96, 124 112, 168 96 C194 86, 206 102, 226 102" stroke="${mute}" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="54" cy="96" r="5" fill="${ink}"/>
+          <circle cx="152" cy="50" r="4" fill="var(--surface)" stroke="${ink}" stroke-width="2"/>
+          <circle cx="232" cy="42" r="6" fill="${red}"/>
+          <circle cx="168" cy="96" r="3.5" fill="${mute}"/>
+          <circle cx="226" cy="102" r="3.5" fill="${mute}"/>
+        </svg>`,
+        'handle': `<svg class="artwork" viewBox="0 0 280 148" fill="none">
+          <rect x="64" y="54" width="34" height="38" rx="4" stroke="${mute}" stroke-width="1.5" fill="var(--surface)"/>
+          <rect x="104" y="54" width="34" height="38" rx="4" stroke="${red}" stroke-width="1.8" fill="var(--accent-soft)"/>
+          <rect x="144" y="54" width="34" height="38" rx="4" stroke="${ink}" stroke-width="1.5" fill="var(--surface)"/>
+          <rect x="184" y="54" width="34" height="38" rx="4" stroke="var(--ok)" stroke-width="1.8" fill="var(--ok-soft)"/>
+          <text x="81" y="79" text-anchor="middle" font-size="16" font-weight="600" fill="${ink}">一</text>
+          <text x="121" y="79" text-anchor="middle" font-size="16" font-weight="600" fill="${red}">心</text>
+          <text x="161" y="79" text-anchor="middle" font-size="16" font-weight="600" fill="${ink}">一</text>
+          <text x="201" y="79" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ok)">意</text>
+          <path d="M72 44h18M112 44h18M152 44h18M192 44h18" stroke="${mute}" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>`,
+        'gobang': `<svg class="artwork" viewBox="0 0 280 148" fill="none">
+          <g stroke="${mute}" stroke-width="1">
+            <path d="M90 36v76M115 36v76M140 36v76M165 36v76M190 36v76"/>
+            <path d="M78 48h124M78 73h124M78 98h124"/>
+          </g>
+          <circle cx="115" cy="73" r="9" fill="${ink}"/>
+          <circle cx="140" cy="73" r="9" fill="${ink}"/>
+          <circle cx="165" cy="73" r="9" fill="${red}"/>
+          <circle cx="140" cy="48" r="9" fill="var(--surface)" stroke="${ink}" stroke-width="1.5"/>
+          <circle cx="165" cy="98" r="9" fill="var(--surface)" stroke="${ink}" stroke-width="1.5"/>
+        </svg>`,
+        'chinese-chess': `<svg class="artwork" viewBox="0 0 280 148" fill="none">
+          <circle cx="140" cy="74" r="36" fill="var(--surface)" stroke="${red}" stroke-width="2.2"/>
+          <circle cx="140" cy="74" r="30" stroke="${red}" stroke-width="1" stroke-dasharray="2 2"/>
+          <text x="140" y="84" text-anchor="middle" font-size="28" font-weight="700" fill="${red}">帥</text>
+          <path d="M74 74h22M184 74h22" stroke="${mute}" stroke-width="1.5"/>
+        </svg>`,
+        'react-tetris': `<svg class="artwork" viewBox="0 0 280 148" fill="none">
+          <g stroke="var(--art-bg)" stroke-width="2">
+            <rect x="108" y="42" width="22" height="22" rx="3" fill="${ink}"/>
+            <rect x="130" y="42" width="22" height="22" rx="3" fill="${ink}"/>
+            <rect x="152" y="42" width="22" height="22" rx="3" fill="${ink}"/>
+            <rect x="130" y="64" width="22" height="22" rx="3" fill="${red}"/>
+            <rect x="86" y="86" width="22" height="22" rx="3" fill="${mute}"/>
+            <rect x="108" y="86" width="22" height="22" rx="3" fill="${mute}"/>
+            <rect x="130" y="86" width="22" height="22" rx="3" fill="${mute}"/>
+            <rect x="152" y="86" width="22" height="22" rx="3" fill="${ink}" opacity="0.28"/>
+            <rect x="174" y="86" width="22" height="22" rx="3" fill="${mute}"/>
+          </g>
+        </svg>`,
+        'vue-xiuxiangame': `<svg class="artwork" viewBox="0 0 280 148" fill="none">
+          <path d="M68 106 L112 58 L138 82 L166 42 L212 106 Z" stroke="${ink}" stroke-width="1.6" fill="var(--surface)"/>
+          <path d="M166 42 L179 62 L164 60 L156 68 Z" fill="${red}" opacity="0.88"/>
+          <path d="M56 106h168" stroke="${mute}" stroke-width="1.5"/>
+          <circle cx="96" cy="40" r="8" stroke="${mute}" stroke-width="1.5"/>
+        </svg>`,
+        'yulegeyu': `<svg class="artwork" viewBox="0 0 280 148" fill="none">
+          <rect x="102" y="54" width="44" height="48" rx="6" fill="var(--surface)" stroke="${mute}" stroke-width="1.5"/>
+          <rect x="118" y="44" width="44" height="48" rx="6" fill="var(--surface)" stroke="${ink}" stroke-width="1.5"/>
+          <rect x="134" y="34" width="44" height="48" rx="6" fill="var(--surface)" stroke="${red}" stroke-width="1.8"/>
+          <path d="M148 58h16M156 50v16" stroke="${red}" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+        'daxigua': `<svg class="artwork" viewBox="0 0 280 148" fill="none">
+          <circle cx="106" cy="88" r="14" stroke="${mute}" stroke-width="1.6" fill="var(--surface)"/>
+          <circle cx="136" cy="80" r="22" stroke="${ink}" stroke-width="1.6" fill="var(--surface)"/>
+          <circle cx="176" cy="68" r="30" stroke="${red}" stroke-width="2" fill="var(--accent-soft)"/>
+          <path d="M164 68c4 5 20 5 24 0" stroke="${red}" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>`,
+        'chinese-chess-pro': `<svg class="artwork" viewBox="0 0 280 148" fill="none">
+          <rect x="86" y="32" width="108" height="84" rx="4" stroke="${ink}" stroke-width="1.6" fill="var(--surface)"/>
+          <path d="M86 74h108" stroke="${mute}" stroke-width="1.2"/>
+          <path d="M113 32v84M140 32v84M167 32v84" stroke="${mute}" stroke-width="1"/>
+          <path d="M122 32l36 32M158 32l-36 32" stroke="${mute}" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle cx="140" cy="54" r="10" fill="${red}"/>
+          <circle cx="113" cy="92" r="10" fill="${ink}"/>
+        </svg>`,
+        'ddz-vue': `<svg class="artwork" viewBox="0 0 280 148" fill="none">
+          <rect x="98" y="42" width="44" height="62" rx="5" transform="rotate(-12 120 73)" fill="var(--surface)" stroke="${mute}" stroke-width="1.5"/>
+          <rect x="118" y="40" width="44" height="62" rx="5" fill="var(--surface)" stroke="${ink}" stroke-width="1.6"/>
+          <rect x="138" y="42" width="44" height="62" rx="5" transform="rotate(12 160 73)" fill="var(--surface)" stroke="${red}" stroke-width="1.8"/>
+          <text x="160" y="79" text-anchor="middle" font-size="16" font-weight="700" fill="${red}" transform="rotate(12 160 73)">A</text>
+        </svg>`
+      };
+      return map[slug] || '';
+    }
+
+    const GAMES = [
+      {
+        slug: 'life-restart',
+        name: '人生重开模拟器',
+        category: '文字模拟',
+        path: '/games/life-restart/index.html',
+        orientation: 'portrait',
+        mobileReady: true,
+        players: '单人',
+        demoType: 'lifeRestart',
+        description: '抽天赋、配属性，看看这辈子能活出什么离谱又真实的故事。',
+        sourceUrl: 'https://github.com/VickScarlet/lifeRestart',
+        license: 'MIT',
+        licenseStatus: 'permissive',
+        author: 'VickScarlet'
+      },
+      {
+        slug: 'handle',
+        name: '汉兜（Handle）',
+        category: '成语益智',
+        path: '/games/handle/index.html',
+        orientation: 'portrait',
+        mobileReady: true,
+        players: '单人',
+        demoType: 'handle',
+        description: '按拼音、声调和偏旁猜四字成语，适合每天摸鱼来一局。',
+        sourceUrl: 'https://github.com/antfu/handle',
+        license: 'MIT',
+        licenseStatus: 'permissive',
+        author: 'antfu'
+      },
+      {
+        slug: 'chinese-chess',
+        name: '中国象棋 H5',
+        category: '传统棋牌',
+        path: '/games/chinese-chess/index.html',
+        orientation: 'portrait',
+        mobileReady: true,
+        players: '单人',
+        description: '纯原生 JS 驱动的象棋 AI 对战，零依赖，开局不用等后端。',
+        sourceUrl: 'https://github.com/itlwei/chess',
+        license: 'MIT',
+        licenseStatus: 'permissive',
+        author: 'itlwei'
+      },
+      {
+        slug: 'react-tetris',
+        name: '俄罗斯方块',
+        category: '怀旧街机',
+        path: '/games/react-tetris/index.html',
+        orientation: 'portrait',
+        mobileReady: true,
+        players: '单人',
+        description: '经典掌机手感还原，支持键盘方向键和手机触控操作。',
+        sourceUrl: 'https://github.com/chvin/react-tetris',
+        license: 'Apache-2.0',
+        licenseStatus: 'permissive',
+        author: 'chvin'
+      },
+      {
+        slug: 'vue-xiuxiangame',
+        name: '我的文字修仙全靠刷',
+        category: '文字模拟',
+        path: '/games/vue-xiuxiangame/index.html',
+        orientation: 'portrait',
+        mobileReady: true,
+        players: '单人',
+        description: '互动式文字修仙挂机游戏，攒修为、刷境界、渡雷劫。',
+        sourceUrl: 'https://github.com/setube/vue-xiuxiangame',
+        license: '需署名',
+        licenseStatus: 'attribution',
+        author: 'setube'
+      },
+      {
+        slug: 'gobang',
+        name: '五子棋 AI',
+        category: '传统棋牌',
+        path: '/games/gobang/index.html',
+        orientation: 'any',
+        mobileReady: true,
+        players: '单人',
+        demoType: 'gobang',
+        description: '纯前端五子棋人机对战。原仓库未标注协议，上线前须先确认。',
+        sourceUrl: 'https://github.com/lihongxun945/gobang',
+        license: '待确认',
+        licenseStatus: 'pending',
+        author: 'lihongxun945'
+      },
+      {
+        slug: 'yulegeyu',
+        name: '鱼了个鱼',
+        category: '消除合成',
+        path: '/games/yulegeyu/index.html',
+        orientation: 'portrait',
+        mobileReady: true,
+        players: '单人',
+        description: '叠层三消玩法，无广告无限道具，还支持自定义关卡与图案。',
+        sourceUrl: 'https://github.com/liyupi/yulegeyu',
+        license: '待确认',
+        licenseStatus: 'pending',
+        author: 'liyupi'
+      },
+      {
+        slug: 'daxigua',
+        name: '合成大西瓜',
+        category: '消除合成',
+        path: '/games/daxigua/index.html',
+        orientation: 'portrait',
+        mobileReady: true,
+        players: '单人',
+        description: '经典物理刚体碰撞合成，解压上头，素材也方便替换。',
+        sourceUrl: 'https://github.com/liyupi/daxigua',
+        license: '待确认',
+        licenseStatus: 'pending',
+        author: 'liyupi'
+      },
+      {
+        slug: 'chinese-chess-pro',
+        name: '中国象棋进阶版',
+        category: '传统棋牌',
+        path: '/games/chinese-chess-pro/index.html',
+        orientation: 'any',
+        mobileReady: true,
+        players: '双人同屏',
+        description: '内置五万多局棋谱和两千五百道残局杀法，支持摆局复盘。',
+        sourceUrl: 'https://github.com/mabuzai/H5-Chinese-Chess',
+        license: '待确认',
+        licenseStatus: 'pending',
+        author: 'mabuzai'
+      },
+      {
+        slug: 'ddz-vue',
+        name: '多人在线斗地主',
+        category: '多人联机',
+        path: '/games/ddz-vue/index.html',
+        orientation: 'landscape',
+        mobileReady: false,
+        players: '多人联机',
+        description: '实时在线斗地主前端，适合二期规划好友开房联机时参考。',
+        sourceUrl: 'https://github.com/voocel/ddz-vue',
+        license: '待确认',
+        licenseStatus: 'pending',
+        author: 'voocel'
+      }
+    ];
+
+    const CATEGORIES = ['全部', '文字模拟', '成语益智', '消除合成', '传统棋牌', '怀旧街机', '多人联机'];
+
+    const STORAGE_KEYS = {
+      favs: 'moyu_arcade_favorites',
+      recent: 'moyu_arcade_recent',
+      theme: 'moyu_arcade_theme'
+    };
+
+    const state = {
+      category: '全部',
+      search: '',
+      mobileOnly: false,
+      permissiveOnly: false,
+      favorites: loadJSON(STORAGE_KEYS.favs, []),
+      recent: loadJSON(STORAGE_KEYS.recent, []),
+      activeGame: null,
+      portraitMode: false,
+      bossOpen: false
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    // Theme init (default light warm paper)
+    const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    const themeBtn = document.getElementById('themeBtn');
+    function syncThemeIcon() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      themeBtn.innerHTML = cur === 'dark' ? ICON_SUN : ICON_MOON;
+    }
+    syncThemeIcon();
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(STORAGE_KEYS.theme, next);
+      syncThemeIcon();
+      if (state.activeGame) mountIframe();
+    });
+
+    function licClass(status) {
+      if (status === 'permissive') return 'lic-ok';
+      if (status === 'attribution') return 'lic-attr';
+      return 'lic-pending';
+    }
+
+    function filteredGames() {
+      const q = state.search.trim().toLowerCase();
+      return GAMES.filter(g => {
+        if (state.category !== '全部' && g.category !== state.category) return false;
+        if (state.mobileOnly && !g.mobileReady) return false;
+        if (state.permissiveOnly && g.licenseStatus !== 'permissive') return false;
+        if (q) {
+          const hay = [g.name, g.category, g.description, g.author, g.license].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderStats() {
+      document.getElementById('statTotal').textContent = GAMES.length;
+      document.getElementById('statPermissive').textContent = GAMES.filter(g => g.licenseStatus === 'permissive').length;
+      document.getElementById('statFav').textContent = state.favorites.length;
+    }
+
+    function renderCategories() {
+      const el = document.getElementById('catList');
+      el.innerHTML = CATEGORIES.map(cat =>
+        `<button class="tab ${state.category === cat ? 'active' : ''}" role="tab" aria-selected="${state.category === cat}" data-cat="${cat}">${cat}</button>`
+      ).join('');
+      el.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          renderCategories();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderShelf(sectionId, rowId, slugs) {
+      const sec = document.getElementById(sectionId);
+      const row = document.getElementById(rowId);
+      const items = slugs.map(s => GAMES.find(g => g.slug === s)).filter(Boolean);
+      if (!items.length) {
+        sec.style.display = 'none';
+        return;
+      }
+      sec.style.display = 'block';
+      row.innerHTML = items.map(g => {
+        const idx = String(GAMES.indexOf(g) + 1).padStart(2, '0');
+        return `<button class="shelf-item" data-play="${g.slug}"><span class="idx mono">${idx}</span>${g.name}</button>`;
+      }).join('');
+      row.querySelectorAll('[data-play]').forEach(el => {
+        el.addEventListener('click', () => openGame(el.dataset.play));
+      });
+    }
+
+    function renderGrid() {
+      const list = filteredGames();
+      const grid = document.getElementById('gameGrid');
+      document.getElementById('gridTitle').textContent = state.category === '全部' ? '全部游戏' : state.category;
+      document.getElementById('gridCount').textContent = `${list.length} 款`;
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">没有找到符合条件的游戏，可以清空搜索词或切换分类再看看。</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(g => {
+        const isFav = state.favorites.includes(g.slug);
+        const idx = String(GAMES.indexOf(g) + 1).padStart(2, '0');
+        return `
+          <article class="card">
+            <div class="card-art" data-play="${g.slug}">
+              <span class="art-index mono">${idx}</span>
+              <button class="fav-btn ${isFav ? 'active' : ''}" data-fav="${g.slug}" title="${isFav ? '取消收藏' : '收藏'}" aria-label="${isFav ? '取消收藏' : '收藏'}">${ICON_STAR}</button>
+              ${gameArtwork(g.slug)}
+              ${g.demoType ? '<span class="demo-dot">可直接试玩</span>' : ''}
+            </div>
+            <div class="card-body">
+              <div class="card-head">
+                <h3 class="card-title" data-play="${g.slug}">${g.name}</h3>
+                <span class="card-cat">${g.category}</span>
+              </div>
+              <p class="card-desc">${g.description}</p>
+              <div class="card-foot">
+                <div class="card-license">
+                  <span class="lic-pill ${licClass(g.licenseStatus)}">${g.license}</span>
+                  <span>${g.players}</span>
+                </div>
+                <button class="play-link ${g.demoType ? 'is-demo' : ''}" data-play="${g.slug}">
+                  ${g.demoType ? '开始玩' : '查看接入'} ${ICON_ARROW_RIGHT}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-play]').forEach(el => {
+        el.addEventListener('click', () => openGame(el.dataset.play));
+      });
+      grid.querySelectorAll('[data-fav]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          toggleFav(btn.dataset.fav);
+        });
+      });
+    }
+
+    function toggleFav(slug) {
+      const idx = state.favorites.indexOf(slug);
+      if (idx >= 0) state.favorites.splice(idx, 1);
+      else state.favorites.unshift(slug);
+      saveJSON(STORAGE_KEYS.favs, state.favorites);
+      renderStats();
+      renderShelf('favSection', 'favRow', state.favorites);
+      renderGrid();
+    }
+
+    function recordRecent(slug) {
+      state.recent = [{ slug, ts: Date.now() }, ...state.recent.filter(r => r.slug !== slug)].slice(0, 8);
+      saveJSON(STORAGE_KEYS.recent, state.recent);
+      renderShelf('recentSection', 'recentRow', state.recent.map(r => r.slug));
+    }
+
+    // Playable demos matching the same warm paper & vermilion ink palette
+    function demoPalette() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return dark
+        ? { bg: '#141413', surface: '#1c1c1a', border: '#2e2d29', text: '#f0ede6', muted: '#9c978d', accent: '#df6146', ok: '#68b893', warn: '#d4a359', board: '#c7a26f' }
+        : { bg: '#f6f4ef', surface: '#ffffff', border: '#e3dfd6', text: '#1b1a17', muted: '#6b675f', accent: '#c84b31', ok: '#2d6a4f', warn: '#b7791f', board: '#e2c598' };
+    }
+
+    function buildDemoSrcdoc(game) {
+      const c = demoPalette();
+      if (game.demoType === 'lifeRestart') {
+        return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>
+          body{margin:0;background:${c.bg};color:${c.text};font-family:-apple-system,PingFang SC,sans-serif;padding:24px;display:flex;justify-content:center}
+          .box{width:100%;max-width:440px}
+          h2{margin:0 0 6px;font-size:19px;font-weight:700}
+          p{margin:0 0 18px;color:${c.muted};font-size:13px}
+          .card{background:${c.surface};border:1px solid ${c.border};border-radius:12px;padding:16px}
+          .talent{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;background:${c.bg};border:1px solid ${c.border};margin-bottom:8px;font-size:13px;cursor:pointer}
+          .talent.sel{border-color:${c.accent};color:${c.accent}}
+          .talent span{color:${c.muted};font-size:12px}
+          .btn{width:100%;padding:10px;border:none;border-radius:8px;background:${c.accent};color:#fff;font-size:13px;font-weight:600;cursor:pointer;margin-top:6px}
+          .btn.sec{background:transparent;color:${c.text};border:1px solid ${c.border}}
+          .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;text-align:center}
+          .stats div{background:${c.bg};padding:8px 4px;border-radius:8px;font-size:11px;color:${c.muted};border:1px solid ${c.border}}
+          .stats b{display:block;font-size:16px;color:${c.text};margin-top:2px;font-variant-numeric:tabular-nums}
+          .log{max-height:310px;overflow:auto;font-size:13px;line-height:1.7}
+          .log div{padding:7px 0;border-bottom:1px solid ${c.border}}
+          .age{color:${c.accent};font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums}
+        </style></head><body><div class="box">
+          <h2>人生重开模拟器</h2>
+          <p>原型试玩版：选 2 个天赋后开始模拟。</p>
+          <div id="setup" class="card">
+            <div id="talents"></div>
+            <button class="btn" id="startBtn">开始重开</button>
+          </div>
+          <div id="play" class="card" style="display:none">
+            <div class="stats" id="stats"></div>
+            <div class="log" id="log"></div>
+            <button class="btn" id="nextBtn">下一年</button>
+            <button class="btn sec" id="restartBtn">重新选天赋</button>
+          </div>
+        </div><script>
+          const TALENTS=[
+            {id:1,name:'天选打工人',desc:'智力 +2',k:'iq',v:2},
+            {id:2,name:'颜值即正义',desc:'颜值 +3',k:'look',v:3},
+            {id:3,name:'家境小康',desc:'家境 +3',k:'money',v:3},
+            {id:4,name:'早睡早起',desc:'体质 +3',k:'hp',v:3},
+            {id:5,name:'代码灵童',desc:'智力 +3',k:'iq',v:3}
+          ];
+          const EVENTS=[
+            '学会了在地铁上站着打盹，体质 +1。',
+            '随手写的开源小工具收获了不少星标，智力 +1。',
+            '奶茶喝多了决定开始夜跑，坚持了三天。',
+            '偶遇一位爱下象棋的大爷，被杀得片甲不留，智力 +1。',
+            '发了一笔小奖金，刚好够请自己吃顿好的，家境 +1。',
+            '老板键按得行云流水，职场生存率稳步提升，家境 +1。',
+            '换了个新发型，路过玻璃都多看了两眼，颜值 +1。',
+            '周末睡到自然醒，感觉整个人都重启了一遍。'
+          ];
+          let picked=[];
+          const tEl=document.getElementById('talents');
+          tEl.innerHTML=TALENTS.map(t=>'<div class="talent" data-id="'+t.id+'"><b>'+t.name+'</b><span>'+t.desc+'</span></div>').join('');
+          tEl.querySelectorAll('.talent').forEach(el=>{
+            el.onclick=()=>{
+              const id=+el.dataset.id;
+              if(picked.includes(id)){picked=picked.filter(x=>x!==id);el.classList.remove('sel');}
+              else if(picked.length<2){picked.push(id);el.classList.add('sel');}
+            };
+          });
+          let st,age;
+          function renderStats(){
+            document.getElementById('stats').innerHTML=
+              '<div>颜值<b>'+st.look+'</b></div><div>智力<b>'+st.iq+'</b></div><div>体质<b>'+st.hp+'</b></div><div>家境<b>'+st.money+'</b></div>';
+          }
+          function step(){
+            if(age>=80){return;}
+            age+=Math.floor(Math.random()*5)+4;
+            if(age>80)age=80;
+            const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+            if(ev.includes('智力 +1'))st.iq++;
+            if(ev.includes('体质 +1'))st.hp++;
+            if(ev.includes('家境 +1'))st.money++;
+            if(ev.includes('颜值 +1'))st.look++;
+            renderStats();
+            const d=document.createElement('div');
+            d.innerHTML='<span class="age">'+age+'岁</span>'+ev;
+            const log=document.getElementById('log');
+            log.appendChild(d);log.scrollTop=log.scrollHeight;
+            if(age>=80){
+              const end=document.createElement('div');
+              end.innerHTML='<span class="age">结局</span>轻松自在的一生，综合评分 '+(st.look+st.iq+st.hp+st.money)*3+'。';
+              log.appendChild(end);
+              document.getElementById('nextBtn').style.display='none';
+            }
+          }
+          document.getElementById('startBtn').onclick=()=>{
+            st={look:5,iq:5,hp:5,money:5};age=0;
+            picked.forEach(id=>{const t=TALENTS.find(x=>x.id===id);if(t)st[t.k]+=t.v;});
+            document.getElementById('setup').style.display='none';
+            document.getElementById('play').style.display='block';
+            document.getElementById('nextBtn').style.display='block';
+            document.getElementById('log').innerHTML='<div><span class="age">0岁</span>你出生了，外面天气不错。</div>';
+            renderStats();
+          };
+          document.getElementById('nextBtn').onclick=step;
+          document.getElementById('restartBtn').onclick=()=>{
+            document.getElementById('setup').style.display='block';
+            document.getElementById('play').style.display='none';
+          };
+        <\/script></body></html>`;
+      }
+
+      if (game.demoType === 'handle') {
+        return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>
+          body{margin:0;background:${c.bg};color:${c.text};font-family:-apple-system,PingFang SC,sans-serif;padding:28px 20px;display:flex;justify-content:center}
+          .box{width:100%;max-width:400px;text-align:center}
+          h2{margin:0 0 6px;font-size:19px}
+          p{color:${c.muted};font-size:13px;margin:0 0 20px}
+          .grid{display:grid;gap:8px;margin-bottom:18px}
+          .row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+          .cell{height:58px;border-radius:8px;border:1px solid ${c.border};background:${c.surface};display:grid;place-items:center;font-size:21px;font-weight:600}
+          .cell.ok{background:${c.ok};border-color:${c.ok};color:#fff}
+          .cell.near{background:${c.warn};border-color:${c.warn};color:#fff}
+          .cell.no{background:${c.border};border-color:${c.border};color:${c.muted}}
+          .form{display:flex;gap:8px}
+          input{flex:1;height:40px;border-radius:8px;border:1px solid ${c.border};background:${c.surface};color:${c.text};padding:0 12px;font-size:15px;text-align:center;outline:none}
+          button{height:40px;padding:0 16px;border:none;border-radius:8px;background:${c.accent};color:#fff;font-weight:600;cursor:pointer}
+          .msg{margin-top:14px;font-size:13px;min-height:20px;color:${c.muted}}
+        </style></head><body><div class="box">
+          <h2>汉兜（成语猜词）</h2>
+          <p>绿底表示字与位置都对，黄底表示字对但位置不对。</p>
+          <div class="grid" id="grid"></div>
+          <div class="form">
+            <input id="inp" maxlength="4" placeholder="输入四字成语" />
+            <button id="sub">提交</button>
+          </div>
+          <div class="msg" id="msg">可以试试“一心一意”或“水落石出”</div>
+        </div><script>
+          const WORDS=['一心一意','水落石出','画龙点睛','风和日丽','半途而废'];
+          const ans=WORDS[Math.floor(Math.random()*WORDS.length)];
+          let tries=[];
+          function render(){
+            const g=document.getElementById('grid');
+            g.innerHTML='';
+            for(let r=0;r<5;r++){
+              const row=document.createElement('div');row.className='row';
+              const w=tries[r]||'';
+              for(let c=0;c<4;c++){
+                const cell=document.createElement('div');cell.className='cell';
+                const ch=w[c]||'';
+                cell.textContent=ch;
+                if(ch){
+                  if(ans[c]===ch)cell.classList.add('ok');
+                  else if(ans.includes(ch))cell.classList.add('near');
+                  else cell.classList.add('no');
+                }
+                row.appendChild(cell);
+              }
+              g.appendChild(row);
+            }
+          }
+          render();
+          document.getElementById('sub').onclick=()=>{
+            const v=document.getElementById('inp').value.trim();
+            if(v.length!==4){document.getElementById('msg').textContent='请输入恰好 4 个汉字。';return;}
+            if(tries.length>=5)return;
+            tries.push(v);document.getElementById('inp').value='';render();
+            if(v===ans){document.getElementById('msg').textContent='猜对了，答案是“'+ans+'”。';}
+            else if(tries.length>=5){document.getElementById('msg').textContent='次数用完，正确答案是“'+ans+'”。';}
+            else{document.getElementById('msg').textContent='还剩 '+(5-tries.length)+' 次机会。';}
+          };
+          document.getElementById('inp').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('sub').click();});
+        <\/script></body></html>`;
+      }
+
+      if (game.demoType === 'gobang') {
+        return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>
+          body{margin:0;background:${c.bg};color:${c.text};font-family:-apple-system,PingFang SC,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh}
+          .status{margin-bottom:12px;font-size:13px;font-weight:600;color:${c.text}}
+          canvas{background:${c.board};border-radius:8px;border:1px solid ${c.border};cursor:pointer;max-width:92vw;max-height:74vh}
+          button{margin-top:12px;padding:7px 16px;border:1px solid ${c.border};border-radius:6px;background:${c.surface};color:${c.text};font-size:13px;cursor:pointer}
+        </style></head><body>
+          <div class="status" id="st">轮到你落子（黑棋）</div>
+          <canvas id="cv" width="420" height="420"></canvas>
+          <button id="rst">重新开局</button>
+        <script>
+          const N=13, S=30, P=30;
+          const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+          let board=[], over=false;
+          function init(){
+            board=Array.from({length:N},()=>Array(N).fill(0));over=false;
+            document.getElementById('st').textContent='轮到你落子（黑棋）';
+            draw();
+          }
+          function draw(){
+            ctx.clearRect(0,0,420,420);
+            ctx.strokeStyle='#6d5232';ctx.lineWidth=1;
+            for(let i=0;i<N;i++){
+              ctx.beginPath();ctx.moveTo(P,P+i*S);ctx.lineTo(P+(N-1)*S,P+i*S);ctx.stroke();
+              ctx.beginPath();ctx.moveTo(P+i*S,P);ctx.lineTo(P+i*S,P+(N-1)*S);ctx.stroke();
+            }
+            for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+              if(!board[r][c])continue;
+              ctx.beginPath();ctx.arc(P+c*S,P+r*S,12,0,Math.PI*2);
+              const g=ctx.createRadialGradient(P+c*S-3,P+r*S-3,2,P+c*S,P+r*S,12);
+              if(board[r][c]===1){g.addColorStop(0,'#4b4945');g.addColorStop(1,'#181715');}
+              else{g.addColorStop(0,'#fff');g.addColorStop(1,'#d4d0c8');}
+              ctx.fillStyle=g;ctx.fill();
+            }
+          }
+          function checkWin(r,c,p){
+            const dirs=[[1,0],[0,1],[1,1],[1,-1]];
+            for(const [dr,dc] of dirs){
+              let cnt=1;
+              for(let s=1;s<5;s++){const nr=r+dr*s,nc=c+dc*s;if(board[nr]&&board[nr][nc]===p)cnt++;else break;}
+              for(let s=1;s<5;s++){const nr=r-dr*s,nc=c-dc*s;if(board[nr]&&board[nr][nc]===p)cnt++;else break;}
+              if(cnt>=5)return true;
+            }
+            return false;
+          }
+          function aiMove(){
+            let best=null,max=-1;
+            for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+              if(board[r][c])continue;
+              let score=0;
+              for(const [dr,dc] of [[1,0],[0,1],[1,1],[1,-1]]){
+                let a=0,b=0;
+                for(let s=1;s<5;s++){const nr=r+dr*s,nc=c+dc*s;if(board[nr]&&board[nr][nc]===2)a++;else if(board[nr]&&board[nr][nc]===1)b++;}
+                for(let s=1;s<5;s++){const nr=r-dr*s,nc=c-dc*s;if(board[nr]&&board[nr][nc]===2)a++;else if(board[nr]&&board[nr][nc]===1)b++;}
+                score+=a*a*3+b*b*2.5;
+              }
+              score+=Math.max(0,6-Math.abs(r-6)-Math.abs(c-6));
+              if(score>max){max=score;best=[r,c];}
+            }
+            if(!best)return;
+            const [r,c]=best;board[r][c]=2;draw();
+            if(checkWin(r,c,2)){over=true;document.getElementById('st').textContent='白棋（AI）获胜。';}
+            else document.getElementById('st').textContent='轮到你落子（黑棋）';
+          }
+          cv.onclick=e=>{
+            if(over)return;
+            const rect=cv.getBoundingClientRect();
+            const x=(e.clientX-rect.left)*(420/rect.width);
+            const y=(e.clientY-rect.top)*(420/rect.height);
+            const c=Math.round((x-P)/S), r=Math.round((y-P)/S);
+            if(r<0||r>=N||c<0||c>=N||board[r][c])return;
+            board[r][c]=1;draw();
+            if(checkWin(r,c,1)){over=true;document.getElementById('st').textContent='黑棋（你）获胜。';return;}
+            document.getElementById('st').textContent='AI 思考中…';
+            setTimeout(aiMove,160);
+          };
+          document.getElementById('rst').onclick=init;
+          init();
+        <\/script></body></html>`;
+      }
+
+      return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>
+        body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:${c.bg};color:${c.text};font-family:-apple-system,PingFang SC,sans-serif;padding:24px;box-sizing:border-box}
+        .card{max-width:440px;background:${c.surface};border:1px solid ${c.border};border-radius:12px;padding:28px 24px}
+        h2{margin:0 0 8px;font-size:18px}
+        p{color:${c.muted};font-size:13px;line-height:1.65;margin:0 0 18px}
+        code{background:${c.bg};border:1px solid ${c.border};padding:1px 6px;border-radius:4px;font-size:12px;color:${c.text}}
+        a{display:inline-block;padding:8px 16px;border-radius:6px;background:${c.accent};color:#fff;text-decoration:none;font-weight:600;font-size:13px}
+      </style></head><body><div class="card">
+        <h2>${game.name}</h2>
+        <p>正式工程构建后，这里会通过 <code>${game.path}</code> 沙箱加载游戏本体。<br/>协议状态：<strong>${game.license}</strong> · 作者：${game.author}</p>
+        <a href="${game.sourceUrl}" target="_blank" rel="noopener">前往 GitHub 查看源码</a>
+      </div></body></html>`;
+    }
+
+    function mountIframe() {
+      const stage = document.getElementById('playerStage');
+      stage.classList.toggle('portrait', state.portraitMode);
+      stage.innerHTML = '';
+      if (!state.activeGame) return;
+      const iframe = document.createElement('iframe');
+      iframe.className = 'player-frame';
+      iframe.title = state.activeGame.name;
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-modals allow-forms');
+      iframe.setAttribute('allow', 'fullscreen; autoplay');
+      iframe.srcdoc = buildDemoSrcdoc(state.activeGame);
+      stage.appendChild(iframe);
+    }
+
+    function openGame(slug) {
+      const game = GAMES.find(g => g.slug === slug);
+      if (!game) return;
+      state.activeGame = game;
+      state.portraitMode = game.orientation === 'portrait';
+      recordRecent(slug);
+
+      document.getElementById('playerName').textContent = game.name;
+      const lb = document.getElementById('playerLicenseBadge');
+      lb.textContent = game.license;
+      lb.className = `lic-pill ${licClass(game.licenseStatus)}`;
+      document.getElementById('playerSource').innerHTML =
+        `作者：${game.author} · <a href="${game.sourceUrl}" target="_blank" rel="noopener">${game.sourceUrl.replace('https://github.com/', 'github.com/')}</a>`;
+      document.getElementById('playerTip').textContent = game.demoType ? '原型内置试玩' : '正式接入后加载静态产物';
+
+      document.getElementById('playerModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      mountIframe();
+    }
+
+    function closePlayer() {
+      state.activeGame = null;
+      document.getElementById('playerModal').classList.remove('open');
+      document.getElementById('playerStage').innerHTML = '';
+      document.body.style.overflow = '';
+    }
+
+    // Boss Key Presets & Customization
+    const ORIGINAL_TITLE = document.title;
+    const BOSS_STORAGE_KEY = 'moyu_arcade_boss_config';
+    const BOSS_PRESETS = {
+      dev: {
+        label: '研发 / IT',
+        preset: 'dev',
+        mode: 'table',
+        hotkey: 'Escape',
+        tabTitle: 'Q4 前端性能治理清单 - 内部文档',
+        heading: 'Q4 前端与静态站性能治理清单',
+        subtitle: '内部同步文档 · 更新于 2026-12-19',
+        tableHeaders: ['模块', '事项', '状态', '目标节点'],
+        tableRows: [
+          ['构建分发', '静态资源 Brotli 压缩与缓存策略核验', '进行中', '本周五'],
+          ['沙箱隔离', '子页面卸载时事件与音频释放测试', '联调中', '下周二'],
+          ['依赖审计', '第三方开源组件 LICENSE 清单复核', '待确认', '月底前'],
+          ['体验监控', '首屏渲染耗时与移动端触控巡检', '已完成', '已上线']
+        ],
+        docContent: ''
+      },
+      pm: {
+        label: '产品 / 运营',
+        preset: 'pm',
+        mode: 'table',
+        hotkey: 'Escape',
+        tabTitle: '用户增长周报与需求排期',
+        heading: '本周需求评审与活动排期表',
+        subtitle: '产品运营组 · 内部同步',
+        tableHeaders: ['方向', '需求 / 活动', '进度', '上线时间'],
+        tableRows: [
+          ['拉新', '老带新邀请页文案 A/B 测试方案', '评审中', '本周四'],
+          ['留存', '新手引导流程精简与埋点核对', '开发中', '下周三'],
+          ['内容', '下周公众号专题排版与配图审核', '待确认', '下周一'],
+          ['复盘', '上月活动渠道转化数据汇总', '已完成', '已归档']
+        ],
+        docContent: ''
+      },
+      finance: {
+        label: '财务 / 行政',
+        preset: 'finance',
+        mode: 'table',
+        hotkey: 'Escape',
+        tabTitle: '月度报销与预算核对表',
+        heading: '12 月费用报销与预算核对明细',
+        subtitle: '财务行政部 · 内部表格',
+        tableHeaders: ['类别', '明细项', '核对状态', '截止日期'],
+        tableRows: [
+          ['差旅', '跨城拜访交通与住宿发票归档', '核对中', '本月 22 日'],
+          ['采购', '办公耗材与设备续保合同确认', '待审批', '本月 25 日'],
+          ['福利', '季度团建经费预算汇总表', '进行中', '月底前'],
+          ['报表', '上月常规支出台账对账', '已完成', '已归档']
+        ],
+        docContent: ''
+      },
+      doc: {
+        label: '通用文档 / 学生',
+        preset: 'doc',
+        mode: 'doc',
+        hotkey: 'Escape',
+        tabTitle: '阶段性工作纪要 - 文档',
+        heading: '阶段性会议纪要与重点事项整理',
+        subtitle: '最后编辑：刚刚 · 仅本人与协作组可见',
+        tableHeaders: ['模块', '事项', '状态', '节点'],
+        tableRows: [['待办', '示例事项', '进行中', '本周']],
+        docContent: '一、本周完成情况\n1. 完成了相关资料的检索、归档与交叉核对，整体进度符合预期。\n2. 梳理了当前存在的核心问题，并补充了两套可落地的备选方案。\n\n二、下周推进计划\n1. 周二前完成初稿修订，组织相关同学过一遍细节。\n2. 根据反馈补充数据支撑与参考依据，确保月底前顺利交付。\n\n三、待确认事项\n- 跨部门排期是否需要同步顺延一天，待周会进一步对齐。'
+      }
+    };
+
+    function clonePreset(key) {
+      const p = BOSS_PRESETS[key] || BOSS_PRESETS.dev;
+      return JSON.parse(JSON.stringify(p));
+    }
+
+    let bossConfig = loadJSON(BOSS_STORAGE_KEY, null) || clonePreset('dev');
+    let draftBossConfig = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function syncBossHints() {
+      const label = bossConfig.hotkey === 'Escape' ? 'Esc' : bossConfig.hotkey;
+      document.getElementById('bossBtn').title = `老板键伪装 (${label})`;
+      const hint = document.getElementById('footerBossHint');
+      if (hint) hint.innerHTML = `<kbd>${label}</kbd>老板键`;
+    }
+
+    function renderBossOverlay() {
+      const overlay = document.getElementById('bossOverlay');
+      const wrap = document.getElementById('bossContentWrap');
+      overlay.classList.toggle('image-full', bossConfig.mode === 'image' && Boolean(bossConfig.imageDataUrl));
+
+      if (bossConfig.mode === 'image' && bossConfig.imageDataUrl) {
+        wrap.innerHTML = `
+          <div class="boss-image-wrap">
+            <img src="${bossConfig.imageDataUrl}" alt="工作界面" />
+            <button id="bossExitImgBtn" class="boss-image-exit">退出 (${escapeHtml(bossConfig.hotkey === 'Escape' ? 'Esc' : bossConfig.hotkey)})</button>
+          </div>
+        `;
+        document.getElementById('bossExitImgBtn').addEventListener('click', () => setBossMode(false));
+        return;
+      }
+
+      const headerHtml = `
+        <div class="boss-header">
+          <div>
+            <h2 id="bossExitTitle">${escapeHtml(bossConfig.heading || '工作文档')}</h2>
+            <p>${escapeHtml(bossConfig.subtitle || '')}</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="bossInlineEditBtn" style="padding:5px 10px;border:1px solid #d0d7de;border-radius:6px;font-size:12px;color:#57606a;background:#fff;">编辑伪装</button>
+            <button id="bossExitBtn" style="padding:5px 12px;border:1px solid #d0d7de;border-radius:6px;font-size:12px;color:#24292f;background:#fff;">返回</button>
+          </div>
+        </div>
+      `;
+
+      if (bossConfig.mode === 'doc') {
+        wrap.innerHTML = `${headerHtml}<div class="boss-doc">${escapeHtml(bossConfig.docContent || '')}</div>`;
+      } else {
+        const headers = bossConfig.tableHeaders || ['模块', '事项', '状态', '目标节点'];
+        const rows = bossConfig.tableRows || [];
+        wrap.innerHTML = `
+          ${headerHtml}
+          <table class="boss-table">
+            <thead>
+              <tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `<tr>
+                <td>${escapeHtml(r[0] || '')}</td>
+                <td>${escapeHtml(r[1] || '')}</td>
+                <td><span class="boss-tag">${escapeHtml(r[2] || '')}</span></td>
+                <td>${escapeHtml(r[3] || '')}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+      document.getElementById('bossExitBtn').addEventListener('click', () => setBossMode(false));
+      document.getElementById('bossExitTitle').addEventListener('click', () => setBossMode(false));
+      document.getElementById('bossInlineEditBtn').addEventListener('click', () => {
+        setBossMode(false);
+        openBossSettings();
+      });
+    }
+
+    function setBossMode(open) {
+      state.bossOpen = open;
+      if (open) {
+        if (state.activeGame) closePlayer();
+        closeBossSettings();
+        renderBossOverlay();
+        document.title = bossConfig.tabTitle || '工作文档';
+      } else {
+        document.title = ORIGINAL_TITLE;
+      }
+      document.getElementById('bossOverlay').classList.toggle('open', open);
+    }
+
+    function renderBossPresetButtons() {
+      const el = document.getElementById('bossPresetRow');
+      el.innerHTML = Object.entries(BOSS_PRESETS).map(([key, p]) =>
+        `<button type="button" class="preset-btn ${draftBossConfig.preset === key ? 'active' : ''}" data-preset="${key}">${p.label}</button>`
+      ).join('') + `<button type="button" class="preset-btn ${draftBossConfig.preset === 'custom' ? 'active' : ''}" data-preset="custom">自定义截图</button>`;
+      el.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.preset;
+          if (key === 'custom') {
+            draftBossConfig.preset = 'custom';
+            draftBossConfig.mode = 'image';
+          } else {
+            const keepImg = draftBossConfig.imageDataUrl;
+            const keepKey = draftBossConfig.hotkey;
+            draftBossConfig = clonePreset(key);
+            draftBossConfig.hotkey = keepKey;
+            if (keepImg) draftBossConfig.imageDataUrl = keepImg;
+          }
+          syncSettingsForm();
+        });
+      });
+    }
+
+    function renderBossRowEditor() {
+      const list = document.getElementById('bossRowList');
+      list.innerHTML = (draftBossConfig.tableRows || []).map((row, idx) => `
+        <div class="row-edit-item" data-idx="${idx}">
+          <input class="field-input" data-col="0" value="${escapeHtml(row[0] || '')}" placeholder="模块" />
+          <input class="field-input" data-col="1" value="${escapeHtml(row[1] || '')}" placeholder="事项内容" />
+          <input class="field-input" data-col="2" value="${escapeHtml(row[2] || '')}" placeholder="状态" />
+          <input class="field-input" data-col="3" value="${escapeHtml(row[3] || '')}" placeholder="节点" />
+          <button type="button" class="row-del-btn" data-del="${idx}" title="删除行">×</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const idx = +inp.closest('.row-edit-item').dataset.idx;
+          const col = +inp.dataset.col;
+          draftBossConfig.tableRows[idx][col] = inp.value;
+        });
+      });
+      list.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          draftBossConfig.tableRows.splice(+btn.dataset.del, 1);
+          renderBossRowEditor();
+        });
+      });
+    }
+
+    function syncSettingsForm() {
+      renderBossPresetButtons();
+      document.getElementById('bossModeSelect').value = draftBossConfig.mode;
+      document.getElementById('bossHotkeySelect').value = draftBossConfig.hotkey;
+      document.getElementById('bossTabTitleInput').value = draftBossConfig.tabTitle || '';
+      document.getElementById('bossHeadingInput').value = draftBossConfig.heading || '';
+      document.getElementById('bossSubtitleInput').value = draftBossConfig.subtitle || '';
+      document.getElementById('bossDocInput').value = draftBossConfig.docContent || '';
+
+      const isImg = draftBossConfig.mode === 'image';
+      const isDoc = draftBossConfig.mode === 'doc';
+      document.getElementById('bossTextMetaFields').style.display = isImg ? 'none' : 'grid';
+      document.getElementById('bossTableEditor').style.display = (!isImg && !isDoc) ? 'flex' : 'none';
+      document.getElementById('bossDocEditor').style.display = isDoc ? 'flex' : 'none';
+      document.getElementById('bossImageEditor').style.display = isImg ? 'flex' : 'none';
+
+      const preview = document.getElementById('bossImagePreview');
+      if (draftBossConfig.imageDataUrl) {
+        preview.src = draftBossConfig.imageDataUrl;
+        preview.style.display = 'inline-block';
+      } else {
+        preview.style.display = 'none';
+      }
+      renderBossRowEditor();
+    }
+
+    function openBossSettings() {
+      draftBossConfig = JSON.parse(JSON.stringify(bossConfig));
+      syncSettingsForm();
+      document.getElementById('bossSettingsModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeBossSettings() {
+      document.getElementById('bossSettingsModal').classList.remove('open');
+      if (!state.activeGame) document.body.style.overflow = '';
+    }
+
+    function matchBossHotkey(e) {
+      const k = bossConfig.hotkey || 'Escape';
+      if (k === 'Escape') return e.key === 'Escape';
+      if (k === 'Alt+B') return e.altKey && e.key.toLowerCase() === 'b';
+      if (k === 'Ctrl+Shift+X') return (e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'x';
+      return false;
+    }
+
+    // Bindings
+    document.getElementById('brandHome').addEventListener('click', () => {
+      state.category = '全部';
+      state.search = '';
+      document.getElementById('searchInput').value = '';
+      renderCategories();
+      renderGrid();
+    });
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderGrid();
+    });
+    document.getElementById('mobileOnly').addEventListener('change', e => {
+      state.mobileOnly = e.target.checked;
+      renderGrid();
+    });
+    document.getElementById('permissiveOnly').addEventListener('change', e => {
+      state.permissiveOnly = e.target.checked;
+      renderGrid();
+    });
+    document.getElementById('clearRecentBtn').addEventListener('click', () => {
+      state.recent = [];
+      saveJSON(STORAGE_KEYS.recent, []);
+      renderShelf('recentSection', 'recentRow', []);
+    });
+    document.getElementById('randomBtn').addEventListener('click', () => {
+      const pool = filteredGames();
+      const target = (pool.length ? pool : GAMES)[Math.floor(Math.random() * (pool.length ? pool.length : GAMES.length))];
+      openGame(target.slug);
+    });
+    document.getElementById('closePlayerBtn').addEventListener('click', closePlayer);
+    document.getElementById('playerModal').addEventListener('click', e => {
+      if (e.target.id === 'playerModal') closePlayer();
+    });
+    document.getElementById('reloadPlayerBtn').addEventListener('click', mountIframe);
+    document.getElementById('portraitToggleBtn').addEventListener('click', () => {
+      state.portraitMode = !state.portraitMode;
+      document.getElementById('playerStage').classList.toggle('portrait', state.portraitMode);
+    });
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      const shell = document.getElementById('playerShell');
+      if (!document.fullscreenElement) shell.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+    document.getElementById('bossBtn').addEventListener('click', () => setBossMode(true));
+    document.getElementById('bossConfigBtn').addEventListener('click', openBossSettings);
+    document.getElementById('closeBossSettingsBtn').addEventListener('click', closeBossSettings);
+    document.getElementById('bossSettingsModal').addEventListener('click', e => {
+      if (e.target.id === 'bossSettingsModal') closeBossSettings();
+    });
+    document.getElementById('bossModeSelect').addEventListener('change', e => {
+      draftBossConfig.mode = e.target.value;
+      syncSettingsForm();
+    });
+    document.getElementById('bossHotkeySelect').addEventListener('change', e => {
+      draftBossConfig.hotkey = e.target.value;
+    });
+    document.getElementById('bossTabTitleInput').addEventListener('input', e => {
+      draftBossConfig.tabTitle = e.target.value;
+    });
+    document.getElementById('bossHeadingInput').addEventListener('input', e => {
+      draftBossConfig.heading = e.target.value;
+    });
+    document.getElementById('bossSubtitleInput').addEventListener('input', e => {
+      draftBossConfig.subtitle = e.target.value;
+    });
+    document.getElementById('bossDocInput').addEventListener('input', e => {
+      draftBossConfig.docContent = e.target.value;
+    });
+    document.getElementById('bossAddRowBtn').addEventListener('click', () => {
+      draftBossConfig.tableRows = draftBossConfig.tableRows || [];
+      draftBossConfig.tableRows.push(['', '', '进行中', '']);
+      renderBossRowEditor();
+    });
+    document.getElementById('bossImageInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftBossConfig.imageDataUrl = reader.result;
+        syncSettingsForm();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('bossResetBtn').addEventListener('click', () => {
+      draftBossConfig = clonePreset('dev');
+      syncSettingsForm();
+    });
+    document.getElementById('bossPreviewBtn').addEventListener('click', () => {
+      bossConfig = JSON.parse(JSON.stringify(draftBossConfig));
+      saveJSON(BOSS_STORAGE_KEY, bossConfig);
+      syncBossHints();
+      setBossMode(true);
+    });
+    document.getElementById('bossSaveBtn').addEventListener('click', () => {
+      bossConfig = JSON.parse(JSON.stringify(draftBossConfig));
+      saveJSON(BOSS_STORAGE_KEY, bossConfig);
+      syncBossHints();
+      closeBossSettings();
+    });
+
+    document.addEventListener('keydown', e => {
+      const settingsOpen = document.getElementById('bossSettingsModal').classList.contains('open');
+      if (matchBossHotkey(e) && !settingsOpen) {
+        e.preventDefault();
+        setBossMode(!state.bossOpen);
+        return;
+      }
+      if (e.key === 'Escape' && settingsOpen) {
+        closeBossSettings();
+        return;
+      }
+      const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if (inInput) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      } else if (e.key.toLowerCase() === 'r' && !state.activeGame && !state.bossOpen && !settingsOpen) {
+        document.getElementById('randomBtn').click();
+      }
+    });
+
+    syncBossHints();
+
+    // Init
+    renderStats();
+    renderCategories();
+    renderShelf('recentSection', 'recentRow', state.recent.map(r => r.slug));
+    renderShelf('favSection', 'favRow', state.favorites);
+    renderGrid();
+  </script>
+</body>
+</html>
