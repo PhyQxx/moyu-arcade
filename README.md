@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-已完成 **Phase 1（Nuxt 4 前台大厅 + 真实子游戏接入）**、**Phase 2（批量子游戏构建脚本 + SEO + PWA + 投稿/关于页）** 与 **Phase 3（Spring Boot 3 后端 + Sa-Token 鉴权 + 游客合并云同步 + 老板键隐私脱敏 + 运营管理台）**。
+已完成 **Phase 1（Nuxt 4 前台大厅 + 真实子游戏接入）**、**Phase 2（批量子游戏构建脚本 + SEO + PWA + 投稿/关于页）**、**Phase 3（Spring Boot 3 后端 + Sa-Token 鉴权 + 游客合并云同步 + 老板键隐私脱敏 + 运营管理台）**，并已上线生产环境：**`https://moyu.pnkx.top:8`**（家庭 NAS + Docker Compose + Jpom 自动部署）。
 
 首批 5 款协议清晰的开源游戏均已接入独立 `/play/<slug>/index.html` 沙箱产物：
 
@@ -40,13 +40,16 @@ moyu-arcade/
 ├── scripts/
 │   ├── sources.json           # 人工维护的上游仓库 + 中文覆盖项
 │   ├── sync-games.mjs         # 自动拉取 GitHub API 元信息 -> frontend/app/data/games.json
-│   └── build-subgames.sh      # 拉取并构建子游戏产物 -> frontend/public/play/<slug>/
+│   ├── build-subgames.sh      # 拉取并构建子游戏产物 -> frontend/public/play/<slug>/
+│   └── jpom-deploy.sh         # Jpom 构建入口：产物缓存/镜像构建/备份回滚/健康检查
 ├── sql/
 │   ├── 01_moyu_schema.sql     # PostgreSQL 16 业务表 DDL 与种子数据
-│   └── 02_moyu_users.sql      # 独立部署用户表与本地演示管理员
+│   └── 02_moyu_users.sql      # 独立部署用户表（纯 DDL，无默认口令）
 ├── deploy/
-│   └── nginx.conf             # 生产 Nginx 分流与缓存配置
-├── docker-compose.yml         # PostgreSQL 16 + Redis 7 + backend
+│   ├── nginx.conf             # web 容器的 Nginx 配置（还原真实 IP、分流与缓存）
+│   └── web.Dockerfile         # 前台镜像：pnpm generate + Nginx 托管
+├── .github/workflows/         # push main：前后端测试 -> 触发 Jpom 构建部署
+├── docker-compose.yml         # PostgreSQL 16 + Redis 7 + backend + web（唯一入口）
 └── prototype/
     └── index.html             # 已定稿可交互单文件原型
 ```
@@ -120,12 +123,17 @@ MOYU_ADMIN_USERNAME=admin MOYU_ADMIN_PASSWORD=<你的强密码> \
 
 默认监听 `http://localhost:8000`，启动后自动加载 `schema-h2.sql` 与 `data-h2.sql`（仅内置 5 款已发布游戏，无硬编码管理员密码或哈希）。
 
-#### 方式 B：Docker Compose（PostgreSQL 16 + Redis 7 + Backend）
+#### 方式 B：Docker Compose（PostgreSQL 16 + Redis 7 + Backend + Nginx 前台）
 
 ```bash
-# 确保根目录已存在 .env 且已填写 POSTGRES_PASSWORD
+# 确保根目录已存在 .env 且已填写 POSTGRES_PASSWORD、REDIS_PASSWORD、
+# MOYU_CORS_ALLOWED_ORIGINS、NUXT_PUBLIC_API_BASE、NUXT_PUBLIC_SITE_URL
 docker compose up -d --build
 ```
+
+Compose 生产拓扑：PostgreSQL 与 Redis 仅在 Compose 内网可达（不发布端口，Redis 启用密码），
+唯一入口是 `web`（Nginx 托管 Nuxt SSG 产物并转发 `/api/`），仅绑定宿主机回环地址
+`127.0.0.1:${MOYU_WEB_PORT:-8020}`，由网关（Lucky / Nginx）反向代理对外提供 HTTPS。
 
 #### 后端测试与打包
 
@@ -134,7 +142,25 @@ mvn -f backend/pom.xml -s backend/.mvn/settings.xml test
 mvn -f backend/pom.xml -s backend/.mvn/settings.xml package
 ```
 
-### 6. 隐私与安全红线
+### 6. 自动部署（NAS · Jpom）
+
+线上运行于家庭 NAS，通过 Jpom 实现推 `main` 自动构建部署：
+
+- **发版流程**：push 到 `main` → GitHub Actions 跑前后端测试 → 全部通过后调用 Jpom
+  触发接口（Secret `JPOM_MOYU_TRIGGER_URL`）→ Jpom 经专用只读 SSH 部署密钥拉取代码 →
+  执行 `scripts/jpom-deploy.sh` → 子游戏产物按清单哈希缓存还原/重建 → 构建镜像 →
+  备份数据库并保留回滚镜像 → 重建容器 → 健康检查通过后结束；Actions 会等待 Jpom
+  构建结果，失败或超时则任务标红。
+- **Jpom 构建项**：「摸鱼小栈」（分支 `main`，构建命令 `bash scripts/jpom-deploy.sh`，
+  发布方式「不发布」，开启「严格执行」使脚本非零退出码判定构建失败）。
+- **生产配置**：NAS 上 `/vol1/docker/jpom/data/moyu-arcade/deploy.env`（仅 root 可读，
+  变量名与 `.env.example` 一致）；数据库备份滚动保留 10 份于同目录 `backups/`。
+- **子游戏产物**：不入库（`.gitignore` 忽略），由构建脚本在 NAS 生成并按
+  `sources.json + build-subgames.sh` 哈希缓存；清单未变时秒级还原。
+- **公网入口**：`https://moyu.pnkx.top:8`（Lucky 反代 `127.0.0.1:8020`，
+  泛域名 `*.pnkx.top` 证书）。本地直连验证用 `http://127.0.0.1:8020`。
+
+### 7. 隐私与安全红线
 
 - **老板键截图不离端**：自定义上传的工作截图（`imageDataUrl`）仅保存于浏览器 `localStorage`，前后端均强制剥离该字段且云端不落盘。
 - **零硬编码凭据**：所有数据库口令、管理员初始账号口令与 Token 均走环境变量；`.env` / `.env.*` / `*.pem` / `*.key` 等已在 `.gitignore` 严格忽略。
