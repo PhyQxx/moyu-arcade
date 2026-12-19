@@ -54,9 +54,9 @@ jobs:
     needs: [test-frontend, test-backend]
     if: ${{ github.event_name == 'push' && !github.event.deleted && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 30
     steps:
-      - name: Queue build
+      - name: Queue build and wait for result
         shell: bash
         env:
           JPOM_TRIGGER_URL: ${{ secrets.JPOM_MOYU_TRIGGER_URL }}
@@ -66,11 +66,26 @@ jobs:
             echo "::error::Jpom trigger Secret is missing or has an unexpected format."
             exit 1
           fi
+          build_id="${JPOM_TRIGGER_URL##*/build2/}"
+          build_id="${build_id%%/*}"
+          token="${JPOM_TRIGGER_URL##*/}"
+          echo "::add-mask::$token"
+          status_url="${JPOM_TRIGGER_URL%/api/build2/*}/api/build_status?id=${build_id}&token=${token}"
+          jpom_get() {
+            curl --disable --silent --proto '=https' --connect-timeout 10 --max-time 30 "$@"
+          }
+          read_status() {
+            local payload
+            payload="$(jpom_get "$status_url")" || return 1
+            printf '%s %s\n' \
+              "$(jq -r '.data.statusCode // empty' <<<"$payload")" \
+              "$(jq -r '.data.buildNumberId // 0' <<<"$payload")"
+          }
+          status_line="$(read_status)" || { echo "::error::Could not read the Jpom build status before triggering."; exit 1; }
+          read -r previous_code previous_build <<<"$status_line"
           response="$(mktemp)"
           trap 'rm -f "$response"' EXIT
-          if ! curl --disable --silent --fail --proto '=https' \
-            --connect-timeout 10 --max-time 30 \
-            --get --data-urlencode 'useQueue=true' \
+          if ! jpom_get --get --data-urlencode 'useQueue=true' \
             --data-urlencode "buildRemark=GitHub main ${GITHUB_SHA:0:12}" \
             --output "$response" -- "$JPOM_TRIGGER_URL"; then
             echo "::error::Could not reach the Jpom trigger or Jpom returned an HTTP error."
@@ -80,4 +95,32 @@ jobs:
             echo "::error::Jpom did not confirm the trigger. Check Jpom history."
             exit 1
           fi
-          printf 'Jpom accepted the moyu-arcade request for main %s. Check Jpom for the build result.\n' "${GITHUB_SHA:0:12}"
+          printf 'Jpom accepted the moyu-arcade request for main %s. Waiting for the build to finish.\n' "${GITHUB_SHA:0:12}"
+          # Jpom 状态码：1 构建中、9 队列等待、4 发布中 为进行中；2 构建结束、5 发布成功 为成功，其余为失败
+          deadline=$((SECONDS + 1500))
+          code=""
+          build_no=0
+          finished=0
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            sleep 15
+            if status_line="$(read_status)"; then
+              read -r code build_no <<<"$status_line"
+              if [ "$build_no" -gt "$previous_build" ] && [ -n "$code" ] && ! [[ "$code" =~ ^(1|4|9)$ ]]; then
+                finished=1
+                break
+              fi
+            fi
+          done
+          if [ "$finished" -ne 1 ]; then
+            echo "::error::Timed out while waiting for the Jpom build to finish (build #$build_no, last status '${code:-unknown}'). Check Jpom history."
+            exit 1
+          fi
+          case "$code" in
+            2|5)
+              printf 'Jpom build #%s finished successfully (status %s).\n' "$build_no" "$code"
+              ;;
+            *)
+              echo "::error::Jpom build #$build_no ended with status $code. Check the Jpom build log."
+              exit 1
+              ;;
+          esac

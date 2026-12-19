@@ -31,11 +31,20 @@ clone_if_missing() {
   local dest="$WORK_DIR/$slug"
   if [ -d "$dest/.git" ]; then
     echo "[SKIP-CLONE] $slug 已存在于 $dest"
-  else
-    echo "[CLONE] $slug <- https://github.com/$repo.git"
-    rm -rf "$dest"
-    git clone --depth 1 "https://github.com/$repo.git" "$dest" || return 1
+    return 0
   fi
+  echo "[CLONE] $slug <- https://github.com/$repo.git"
+  # GitHub 直连偶发 TLS 中断，失败后重试三次
+  local attempt
+  for attempt in 1 2 3; do
+    rm -rf "$dest"
+    if git clone --depth 1 "https://github.com/$repo.git" "$dest"; then
+      return 0
+    fi
+    echo "[RETRY] $slug 第 $attempt 次克隆失败，稍后重试"
+    sleep $((attempt * 5))
+  done
+  return 1
 }
 
 rewrite_abs_paths() {

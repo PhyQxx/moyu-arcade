@@ -8,6 +8,7 @@
 #   MOYU_DATA_DIR=/vol1/docker/jpom/data/moyu-arcade          持久化目录：deploy.env、子游戏缓存、数据库备份
 #   MOYU_ENV_FILE=$MOYU_DATA_DIR/deploy.env                   生产配置（变量名与 .env.example 一致）
 #   MOYU_NODE_BIN_DIR=/root/.nvm/versions/node/v22.22.0/bin   宿主机 Node 22（Jpom 进程的 PATH 不含 nvm）
+#   MOYU_PROXY=http://127.0.0.1:7890                           宿主机代理；可达时仅让 git 克隆走代理，留空则直连
 #   NPM_REGISTRY=https://registry.npmmirror.com
 
 set -euo pipefail
@@ -15,6 +16,7 @@ set -euo pipefail
 DATA_DIR="${MOYU_DATA_DIR:-/vol1/docker/jpom/data/moyu-arcade}"
 ENV_FILE="${MOYU_ENV_FILE:-$DATA_DIR/deploy.env}"
 NODE_BIN_DIR="${MOYU_NODE_BIN_DIR:-/root/.nvm/versions/node/v22.22.0/bin}"
+MOYU_PROXY="${MOYU_PROXY-http://127.0.0.1:7890}"
 CACHE_DIR="$DATA_DIR/play-cache"
 WORK_DIR="$DATA_DIR/subgame-work"
 BACKUP_DIR="$DATA_DIR/backups"
@@ -58,6 +60,22 @@ prune_play_cache() {
 [ -f "$ENV_FILE" ] || die "未找到生产配置 $ENV_FILE"
 [ -d "$NODE_BIN_DIR" ] || die "未找到 Node 目录 $NODE_BIN_DIR"
 export PATH="$NODE_BIN_DIR:$PATH"
+
+# Jpom 进程不带 shell 里的代理变量，而宿主机侧的子游戏构建要从 GitHub 克隆源码。
+# 本机代理可达时，仅通过 git 配置让 git 走代理；npm 等仍直连各自的镜像源。
+if [ -n "$MOYU_PROXY" ]; then
+  proxy_endpoint="${MOYU_PROXY#*://}"
+  proxy_endpoint="${proxy_endpoint%%/*}"
+  proxy_host="${proxy_endpoint%:*}"
+  proxy_port="${proxy_endpoint##*:}"
+  if (exec 3<>"/dev/tcp/$proxy_host/$proxy_port") 2>/dev/null; then
+    export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.proxy" GIT_CONFIG_VALUE_0="$MOYU_PROXY"
+    log "git 克隆经由本机代理 $MOYU_PROXY"
+  else
+    log "本机代理 $MOYU_PROXY 不可达，git 直连"
+  fi
+  unset proxy_endpoint proxy_host proxy_port
+fi
 
 WEB_PORT="$(env_get MOYU_WEB_PORT)"
 WEB_PORT="${WEB_PORT:-8020}"
