@@ -1,3 +1,7 @@
+name: moyu-arcade
+
+# 单机编排：PostgreSQL 16 与 Redis 7 只在 Compose 内网可达，不发布端口；
+# 唯一入口是 web（Nginx），仅绑定宿主机回环地址，由网关（如 Lucky）反向代理对外提供 HTTPS。
 services:
   postgres:
     image: postgres:16-alpine
@@ -8,8 +12,6 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-moyu}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在 .env 中设置 POSTGRES_PASSWORD}
       TZ: Asia/Shanghai
-    ports:
-      - "5432:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
       - ./sql/01_moyu_schema.sql:/docker-entrypoint-initdb.d/01_moyu_schema.sql:ro
@@ -24,13 +26,14 @@ services:
     image: redis:7-alpine
     container_name: moyu-redis
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
-    ports:
-      - "6379:6379"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中设置 REDIS_PASSWORD}
+    # 密码经容器内环境变量传给 redis-server，不出现在进程参数里
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -38,6 +41,7 @@ services:
   backend:
     build:
       context: ./backend
+    image: moyu-arcade-backend:latest
     container_name: moyu-backend
     restart: unless-stopped
     depends_on:
@@ -47,6 +51,8 @@ services:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      TZ: Asia/Shanghai
+      SERVER_PORT: 8000
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-moyu_arcade}
@@ -54,24 +60,44 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:?请在 .env 中设置 POSTGRES_PASSWORD}
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中设置 REDIS_PASSWORD}
       MOYU_ADMIN_USERNAME: ${MOYU_ADMIN_USERNAME:-}
       MOYU_ADMIN_PASSWORD: ${MOYU_ADMIN_PASSWORD:-}
       MOYU_ADMIN_NICKNAME: ${MOYU_ADMIN_NICKNAME:-站长管理员}
-      MOYU_CORS_ALLOWED_ORIGINS: ${MOYU_CORS_ALLOWED_ORIGINS:-http://localhost:3000}
-    ports:
-      - "8000:8000"
+      MOYU_CORS_ALLOWED_ORIGINS: ${MOYU_CORS_ALLOWED_ORIGINS:?请在 .env 中设置 MOYU_CORS_ALLOWED_ORIGINS}
+      JAVA_TOOL_OPTIONS: ${MOYU_JAVA_OPTS:--Xmx512m}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8000/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 1280m
 
-  # 生产环境统一反代与静态资源托管（执行 frontend nuxt generate 后取消注释）
-  # nginx:
-  #   image: nginx:alpine
-  #   container_name: moyu-nginx
-  #   restart: unless-stopped
-  #   ports:
-  #     - "80:80"
-  #   volumes:
-  #     - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-  #     - ./frontend/.output/public:/var/www/moyu-arcade:ro
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmmirror.com}
+        NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:?请在 .env 中设置 NUXT_PUBLIC_API_BASE}
+        NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:?请在 .env 中设置 NUXT_PUBLIC_SITE_URL}
+    image: moyu-arcade-web:latest
+    container_name: moyu-web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${MOYU_WEB_PORT:-8020}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
 volumes:
   pg_data:

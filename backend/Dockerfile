@@ -11,6 +11,8 @@ RUN mvn -s .mvn/settings.xml -DskipTests package
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 ENV TZ=Asia/Shanghai
-COPY --from=builder /build/continew-server/target/continew-server-*.jar app.jar
+RUN addgroup -S moyu && adduser -S moyu -G moyu
+COPY --from=builder --chown=moyu:moyu /build/continew-server/target/continew-server-*.jar app.jar
+USER moyu
 EXPOSE 8000
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

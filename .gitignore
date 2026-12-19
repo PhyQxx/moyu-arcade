@@ -16,6 +16,8 @@ desktop.ini
 .zcode/
 .workbuddy-ai/
 .mimosa/
+.v2c/
+.video_agent/
 *.iml
 *.local
 
