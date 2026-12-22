@@ -41,7 +41,7 @@ defineExpose({ focusSearch })
   <header class="header">
     <div class="container header-inner">
       <NuxtLink to="/" class="brand" title="回到全部游戏" @click="handleBrandClick">
-        <div class="brand-seal" aria-hidden="true">栈</div>
+        <img class="brand-seal" src="/icon.svg" alt="" aria-hidden="true" width="28" height="28" />
         <div>
           <span class="brand-name">摸鱼小栈</span>
           <span class="brand-sub">MoyuArcade</span>

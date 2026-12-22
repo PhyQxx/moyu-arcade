@@ -1,168 +1,106 @@
-# 摸鱼小栈（MoyuArcade）
+<div align="center">
 
-面向国内玩家的**开源网页小游戏汇总平台**，主打「免安装、即点即玩、移动端友好、协议透明」。
+<img src="frontend/public/icon.svg" width="96" alt="MoyuArcade icon" />
 
-## 当前状态
+# MoyuArcade (摸鱼小栈)
 
-已完成 **Phase 1（Nuxt 4 前台大厅 + 真实子游戏接入）**、**Phase 2（批量子游戏构建脚本 + SEO + PWA + 投稿/关于页）**、**Phase 3（Spring Boot 3 后端 + Sa-Token 鉴权 + 游客合并云同步 + 老板键隐私脱敏 + 运营管理台）**，并已上线生产环境：**`https://moyu.pnkx.top:8`**（家庭 NAS + Docker Compose + Jpom 自动部署）。
+An open-source web mini-game hub for Chinese players — no install needed, click to play, mobile-friendly, transparent licensing
 
-首批 5 款协议清晰的开源游戏均已接入独立 `/play/<slug>/index.html` 沙箱产物：
+[English](README.md) | 简体中文
 
-| 游戏 | 分类 | 开源协议 | 上游仓库 |
+![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white)
+![Nuxt](https://img.shields.io/badge/Nuxt-4.7-00DC82)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker%20Compose-configured-2496ED?logo=docker&logoColor=white)
+
+[Feature Manual](docs/FEATURES.md) · [Deployment Guide](docs/SETUP.md) · Live: [https://moyu.pnkx.top:8](https://moyu.pnkx.top:8)
+
+![MoyuArcade lobby screenshot](docs/screenshots/workspace.png)
+
+</div>
+
+## Overview
+
+MoyuArcade collects a curated set of properly licensed open-source web games into a single lobby: guests can filter, search and start playing without an account; signed-in users get cloud sync for favorites and recently played; and the "boss key" instantly disguises the whole page as a work document while muting the game. The front end is a Nuxt 4 SSG static site (SEO + PWA), backed by a Spring Boot 3 API for catalog / member / feedback / stats, running in production on a home NAS deployed via Docker Compose and Jpom.
+
+Completed milestones: Phase 1 (front-end lobby + real sub-games), Phase 2 (batch sub-game builds + SEO + PWA + submit/about pages), Phase 3 (backend auth + guest-merge cloud sync + boss-key privacy + admin console).
+
+## Highlights
+
+- **Instant play**: 5 open-source games wired in as sandboxed builds under `/play/<slug>/` — click a card and play, nothing to install.
+- **Easy discovery**: category/tag filters, keyword search, one-click random game, detail pages with upstream repo and license info.
+- **Favorites & recently played**: work locally for guests; cloud sync with local-record merging for signed-in users.
+- **Boss key**: hotkeys such as `Esc` trigger a disguise page (spreadsheet / document / image) and mute the game; custom presets and work screenshots supported (screenshots stay in browser localStorage, never uploaded).
+- **Light & dark themes**: warm paper-and-ink palette with vermilion accents, follows the system and can be toggled manually.
+- **Mobile friendly**: responsive H5 layout, installable as a PWA.
+- **Submission & feedback**: propose open-source games, report broken links / copyright / mobile issues.
+- **Admin console**: `/admin` for game visibility toggles, submission and feedback triage (backend API implemented).
+
+> Known limitation: due to a `resolveApiBase()` defect in the front end, the browser-side login / cloud-sync / admin entries are currently unreachable; the backend APIs themselves work (see [Feature Manual §8.2](docs/FEATURES.md#82-后端已实现但当前版本前端在真实浏览器中不可达已知缺陷), in Chinese).
+
+## Included Games
+
+| Game | Category | License | Upstream |
 | --- | --- | --- | --- |
-| 人生重开模拟器 | 文字模拟 | MIT | `VickScarlet/lifeRestart` |
-| 汉兜（Handle） | 成语益智 | MIT | `antfu/handle` |
-| 中国象棋 H5 | 传统棋牌 | MIT | `itlwei/chess` |
-| 俄罗斯方块 | 怀旧街机 | Apache-2.0 | `chvin/react-tetris` |
-| 我的文字修仙全靠刷 | 文字模拟 | 自定义(须署名) | `setube/vue-xiuxiangame` |
+| 人生重开模拟器 (Life Restart) | Text simulation | MIT | `VickScarlet/lifeRestart` |
+| 汉兜 (Handle) | Idiom puzzle | MIT | `antfu/handle` |
+| 中国象棋 H5 (Chinese Chess) | Board game | MIT | `itlwei/chess` |
+| 俄罗斯方块 (Tetris) | Retro arcade | Apache-2.0 | `chvin/react-tetris` |
+| 我的文字修仙全靠刷 (Xianxia idle) | Text simulation | Custom (attribution required) | `setube/vue-xiuxiangame` |
 
-## 目录结构
+## Screenshots & Docs
 
-```text
-moyu-arcade/
-├── docs/
-│   ├── PRD.md                 # 产品需求文档 (v1.0)
-│   └── TECH_DESIGN.md         # 技术架构与实施方案 (v3.0)
-├── frontend/                  # Nuxt 4 前台大厅（SSG + SEO + PWA + 可选 API 接入）
-│   ├── app/
-│   │   ├── assets/css/        # 暖纸墨色 + 朱砂红 Design Tokens
-│   │   ├── components/        # HeaderBar, FilterBar, GameCard, GameArtwork, GamePlayer, AuthModal, Boss*
-│   │   ├── composables/       # useTheme, useAuth, useGameStore, useBossKey
-│   │   ├── data/              # games.json（sync 生成）, built-games.json（build 生成）
-│   │   ├── pages/             # /, /games/[slug], /submit, /about, /admin
-│   │   ├── types/             # TypeScript 类型定义
-│   │   └── utils/             # 筛选校验与老板键预设工具
-│   ├── public/play/           # 子游戏构建产物（与 /games/[slug] 详情路由隔离）
-│   └── tests/                 # Vitest 单元测试
-├── backend/                   # Java 21 + Spring Boot 3.5 + MyBatis-Plus + Sa-Token
-│   ├── continew-module-moyu/  # auth / catalog / member / stats / boss / feedback / common / config
-│   └── continew-server/       # 启动入口、dev(H2)/prod(PG+Redis) 配置与集成测试
-├── scripts/
-│   ├── sources.json           # 人工维护的上游仓库 + 中文覆盖项
-│   ├── sync-games.mjs         # 自动拉取 GitHub API 元信息 -> frontend/app/data/games.json
-│   ├── build-subgames.sh      # 拉取并构建子游戏产物 -> frontend/public/play/<slug>/
-│   └── jpom-deploy.sh         # Jpom 构建入口：产物缓存/镜像构建/备份回滚/健康检查
-├── sql/
-│   ├── 01_moyu_schema.sql     # PostgreSQL 16 业务表 DDL 与种子数据
-│   └── 02_moyu_users.sql      # 独立部署用户表（纯 DDL，无默认口令）
-├── deploy/
-│   ├── nginx.conf             # web 容器的 Nginx 配置（还原真实 IP、分流与缓存）
-│   └── web.Dockerfile         # 前台镜像：pnpm generate + Nginx 托管
-├── .github/workflows/         # push main：前后端测试 -> 触发 Jpom 构建部署
-├── docker-compose.yml         # PostgreSQL 16 + Redis 7 + backend + web（唯一入口）
-└── prototype/
-    └── index.html             # 已定稿可交互单文件原型
-```
+| | |
+| --- | --- |
+| ![Game detail page](docs/screenshots/game-detail-tetris.png) | ![Game player](docs/screenshots/play-modal-life-restart.png) |
+| ![Boss key disguise](docs/screenshots/boss-overlay.png) | ![Mobile lobby](docs/screenshots/mobile-hall.png) |
 
-## 快速开始
+- **[docs/FEATURES.md](docs/FEATURES.md)** — detailed Chinese feature manual (illustrated), organized by user goals: instant play, discovery, favorites, boss key, mobile/PWA, submission & feedback, sign-in & cloud sync, admin console; includes appendices for the REST API, localStorage keys, rate limits and known issues.
+- **[docs/SETUP.md](docs/SETUP.md)** — full deployment and acceptance guide (environment variables, two backend startup modes, Docker Compose production topology, NAS · Jpom auto-deploy, privacy & security invariants), in Chinese.
 
-### 1. 安装前端依赖
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Front end | Nuxt 4.7 / Vue 3.5 / TypeScript, SSG + SEO (@nuxtjs/seo) + PWA (@vite-pwa/nuxt), Vitest unit tests |
+| Back end | Java 21 / Spring Boot 3.5 / MyBatis-Plus / Sa-Token, dual profiles: H2 (dev) and PostgreSQL 16 + Redis 7 (prod) |
+| Sub-games | Upstream open-source repos built locally into sandboxed artifacts, managed by `scripts/build-subgames.sh` |
+| Deployment | Docker Compose (Nginx as the only entrypoint, bound to `127.0.0.1`), GitHub Actions + Jpom auto build & deploy |
+
+Full repository layout: [docs/SETUP.md](docs/SETUP.md#目录结构).
+
+## Run from Source
 
 ```bash
+# 1) Front end
 cd frontend
 pnpm install --registry=https://registry.npmmirror.com
-```
+../scripts/build-subgames.sh   # required once: sub-game artifacts are not committed
+pnpm dev                       # http://localhost:3000, static guest mode
 
-### 2. 同步游戏元信息 & 构建子游戏产物（可选）
-
-```bash
-# 同步元信息（避免限流可传 GITHUB_TOKEN）
-node scripts/sync-games.mjs
-
-# 构建全部 5 款已发布游戏，或仅构建指定游戏
-./scripts/build-subgames.sh
-./scripts/build-subgames.sh chinese-chess life-restart
-```
-
-构建完成后会自动刷新 `frontend/app/data/built-games.json`，并检查 `index.html` 中是否残留根绝对路径引用。
-
-### 3. 启动前端（纯静态模式 / 联调模式）
-
-```bash
-cd frontend
-pnpm dev          # 纯静态游客模式（无后端依赖）
-
-# 连接本地后端联调（启用登录、收藏/最近游玩云同步、点赞、老板键文本同步与 /admin 管理台）
-NUXT_PUBLIC_API_BASE=http://localhost:8000 pnpm dev
-```
-
-前端测试、类型检查与静态生成：
-
-```bash
-cd frontend
-pnpm test         # Vitest 单元测试
-pnpm typecheck    # TypeScript 类型检查
-pnpm generate     # 生成 SSG 静态站点到 .output/public（含 sitemap.xml、robots.txt、PWA）
-```
-
-> 本地静态产物预览（因 `nuxt generate` 无服务端入口）：
-> ```bash
-> python3 -m http.server 3000 --directory frontend/.output/public
-> ```
-
-### 4. 环境变量配置
-
-敏感凭据（数据库密码、Redis 密码、管理员初始密码、`GITHUB_TOKEN` 等）均通过环境变量注入，绝不入库：
-
-```bash
-cp .env.example .env
-# 编辑 .env，填写 POSTGRES_PASSWORD 及可选的 MOYU_ADMIN_USERNAME / MOYU_ADMIN_PASSWORD
-```
-
-> 前端单独联调也可复制 `frontend/.env.example` 为 `frontend/.env`。
-
-### 5. 启动后端服务
-
-#### 方式 A：H2 内存库开发模式（零外部依赖）
-
-```bash
-# 留空则不创建默认管理员；需要登录 /admin 时通过环境变量注入：
-MOYU_ADMIN_USERNAME=admin MOYU_ADMIN_PASSWORD=<你的强密码> \
+# 2) Back end (optional, in-memory H2, zero external dependencies)
+MOYU_ADMIN_USERNAME=admin MOYU_ADMIN_PASSWORD=<a-strong-password> \
   mvn -f backend/pom.xml -s backend/.mvn/settings.xml -pl continew-server spring-boot:run
+
+# 3) Tests
+pnpm test && pnpm typecheck    # front end
+mvn -f backend/pom.xml -s backend/.mvn/settings.xml test
 ```
 
-默认监听 `http://localhost:8000`，启动后自动加载 `schema-h2.sql` 与 `data-h2.sql`（仅内置 5 款已发布游戏，无硬编码管理员密码或哈希）。
-
-#### 方式 B：Docker Compose（PostgreSQL 16 + Redis 7 + Backend + Nginx 前台）
+Full stack via Docker Compose (PostgreSQL 16 + Redis 7 + backend + Nginx front end):
 
 ```bash
-# 确保根目录已存在 .env 且已填写 POSTGRES_PASSWORD、REDIS_PASSWORD、
-# MOYU_CORS_ALLOWED_ORIGINS、NUXT_PUBLIC_API_BASE、NUXT_PUBLIC_SITE_URL
+cp .env.example .env   # fill in POSTGRES_PASSWORD and other credentials
 docker compose up -d --build
 ```
 
-Compose 生产拓扑：PostgreSQL 与 Redis 仅在 Compose 内网可达（不发布端口，Redis 启用密码），
-唯一入口是 `web`（Nginx 托管 Nuxt SSG 产物并转发 `/api/`），仅绑定宿主机回环地址
-`127.0.0.1:${MOYU_WEB_PORT:-8020}`，由网关（Lucky / Nginx）反向代理对外提供 HTTPS。
+See [docs/SETUP.md](docs/SETUP.md#快速开始) for the environment variable list, API-integrated dev mode, production topology and the acceptance checklist.
 
-#### 后端测试与打包
+## License & Copyright
 
-```bash
-mvn -f backend/pom.xml -s backend/.mvn/settings.xml test
-mvn -f backend/pom.xml -s backend/.mvn/settings.xml package
-```
-
-### 6. 自动部署（NAS · Jpom）
-
-线上运行于家庭 NAS，通过 Jpom 实现推 `main` 自动构建部署：
-
-- **发版流程**：push 到 `main` → GitHub Actions 跑前后端测试 → 全部通过后调用 Jpom
-  触发接口（Secret `JPOM_MOYU_TRIGGER_URL`）→ Jpom 经专用只读 SSH 部署密钥拉取代码 →
-  执行 `scripts/jpom-deploy.sh` → 子游戏产物按清单哈希缓存还原/重建 → 构建镜像 →
-  备份数据库并保留回滚镜像 → 重建容器 → 健康检查通过后结束；Actions 会等待 Jpom
-  构建结果，失败或超时则任务标红。
-- **Jpom 构建项**：「摸鱼小栈」（分支 `main`，构建命令 `bash scripts/jpom-deploy.sh`，
-  发布方式「不发布」，开启「严格执行」使脚本非零退出码判定构建失败）。
-- **生产配置**：NAS 上 `/vol1/docker/jpom/data/moyu-arcade/deploy.env`（仅 root 可读，
-  变量名与 `.env.example` 一致）；数据库备份滚动保留 10 份于同目录 `backups/`。
-- **子游戏产物**：不入库（`.gitignore` 忽略），由构建脚本在 NAS 生成并按
-  `sources.json + build-subgames.sh` 哈希缓存；清单未变时秒级还原。
-- **公网入口**：`https://moyu.pnkx.top:8`（Lucky 反代 `127.0.0.1:8020`，
-  泛域名 `*.pnkx.top` 证书）。本地直连验证用 `http://127.0.0.1:8020`。
-
-### 7. 隐私与安全红线
-
-- **老板键截图不离端**：自定义上传的工作截图（`imageDataUrl`）仅保存于浏览器 `localStorage`，前后端均强制剥离该字段且云端不落盘。
-- **零硬编码凭据**：所有数据库口令、管理员初始账号口令与 Token 均走环境变量；`.env` / `.env.*` / `*.pem` / `*.key` 等已在 `.gitignore` 严格忽略。
-- **输入安全**：`source_url` 仅允许 `https://`；投稿、报错与老板键文本入库前剥离 HTML 标签。
-- **快速下架**：管理员在 `/admin` 或 `PATCH /api/v1/admin/moyu/games/{id}/status` 切换为 `hidden` 后，立即清除目录缓存并在前台下线。
+- This repository ships without a LICENSE file; please confirm with the maintainers before reusing platform code or docs.
+- Each included game comes from its upstream open-source project under the license listed above (MIT / Apache-2.0 / custom attribution-required); game copyrights remain with the upstream authors.

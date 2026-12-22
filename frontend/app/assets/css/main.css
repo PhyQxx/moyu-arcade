@@ -125,13 +125,9 @@ svg.icon {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 .brand-name {
   font-size: 15px;
