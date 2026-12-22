@@ -95,7 +95,8 @@ log "构建信息: commit=${BUILD_COMMIT_ID:-unknown} branch=${BUILD_BRANCH_NAME
 mkdir -p "$CACHE_DIR" "$WORK_DIR" "$BACKUP_DIR" "$PLAY_DIR"
 
 # 1. 子游戏产物：仓库不收录，按 sources.json 与构建脚本的哈希缓存，只在清单变化时重建
-MANIFEST_KEY="$(cat scripts/sources.json scripts/build-subgames.sh | sha256sum | cut -d' ' -f1)"
+node scripts/build-reviewed-games.mjs --verify
+MANIFEST_KEY="$(cat scripts/sources.json scripts/build-subgames.sh scripts/build-reviewed-games.mjs vendor/reviewed-games/manifest.json | sha256sum | cut -d' ' -f1)"
 KEY_DIR="$CACHE_DIR/$MANIFEST_KEY"
 if [ -f "$KEY_DIR/play.tar.gz" ]; then
   log "命中子游戏缓存 ${MANIFEST_KEY:0:12}，直接还原"
@@ -103,7 +104,22 @@ if [ -f "$KEY_DIR/play.tar.gz" ]; then
 else
   log "子游戏缓存未命中，开始在宿主机构建（首次需要数分钟）"
   clear_play_dir
-  if SUBGAME_WORK_DIR="$WORK_DIR" NPM_REGISTRY="${NPM_REGISTRY:-https://registry.npmmirror.com}" \
+  # Base cache is the exact unchanged five-game manifest from the previous release.
+  # This path avoids re-downloading unrelated upstream games when adding vendored snapshots.
+  LEGACY_KEY_DIR="$CACHE_DIR/ca16e5ab5adcad3f000f0ac8a06e848a2df69b6ad3191a228c1531e40f56aebd"
+  legacy_ready=0
+  if [ -f "$LEGACY_KEY_DIR/play.tar.gz" ] && [ -f "$LEGACY_KEY_DIR/built-games.json" ]; then
+    restore_play_cache "$LEGACY_KEY_DIR"
+    if node -e 'const fs=require("node:fs");const s=["chinese-chess","react-tetris","life-restart","handle","vue-xiuxiangame"];if(s.some(x=>!fs.existsSync("frontend/public/play/"+x+"/index.html")))process.exit(1)'; then
+      legacy_ready=1
+      for slug in $(node -e 'console.log(Object.keys(require("./vendor/reviewed-games/manifest.json")).join(" "))'); do
+        node scripts/build-reviewed-games.mjs "$slug" || die "审核产物复制失败: $slug"
+      done
+      node -e 'const fs=require("node:fs");const a=fs.readdirSync("frontend/public/play",{withFileTypes:true}).filter(x=>x.isDirectory()&&fs.existsSync("frontend/public/play/"+x.name+"/index.html")).map(x=>x.name).sort();fs.writeFileSync("frontend/app/data/built-games.json",JSON.stringify(a,null,2)+"\n")'
+      log "已复用上一版精确匹配的五款老游戏产物，并添加本次审核快照"
+    fi
+  fi
+  if [ "$legacy_ready" -eq 1 ] || SUBGAME_WORK_DIR="$WORK_DIR" NPM_REGISTRY="${NPM_REGISTRY:-https://registry.npmmirror.com}" \
       bash scripts/build-subgames.sh; then
     rm -rf "$KEY_DIR.tmp"
     mkdir -p "$KEY_DIR.tmp"
@@ -119,6 +135,9 @@ else
   fi
 fi
 log "已就绪子游戏: $(tr -d '\n ' < "$BUILT_JSON")"
+# Never deploy a fallback cache missing a published game.
+node -e 'const fs=require("node:fs");const src=JSON.parse(fs.readFileSync("scripts/sources.json"));const built=new Set(JSON.parse(fs.readFileSync("frontend/app/data/built-games.json")));const missing=src.filter(x=>x.status==="published"||(!x.status&&x.licenseStatus!=="pending")).filter(x=>!built.has(x.slug)||!fs.existsSync("frontend/public/play/"+x.slug+"/index.html"));if(missing.length){console.error("Missing published assets",missing.map(x=>x.slug));process.exit(1)}'
+
 
 # 2. 校验 Compose 配置
 log "校验 Compose 配置"
@@ -189,5 +208,14 @@ if [ "$healthy" -ne 1 ]; then
   die "健康检查失败，请检查上方日志；回滚镜像已保留为 moyu-arcade-{backend,web}:rollback-$STAMP"
 fi
 
+# New games are published in PostgreSQL only after the static entry points are verified.
+for slug in 2048 neon-snake sokoban sudoku minesweeper nonogram froggit freecell robo-rescue checkers; do
+  curl -fsS -m 8 -o /dev/null "$BASE_URL/play/$slug/index.html" || die "新游戏静态入口不可用: $slug"
+done
+"${COMPOSE[@]}" exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < sql/03_moyu_games_batch2.sql
+# Invalidate just the catalog cache, not Redis data or sessions.
+"${COMPOSE[@]}" exec -T redis sh -c 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli DEL moyu:catalog:published' >/dev/null
+catalog_json="$(curl -fsS -m 10 "$BASE_URL/api/v1/games")"
+CATALOG_JSON="$catalog_json" node -e 'const j=JSON.parse(process.env.CATALOG_JSON);const slugs=new Set((j.data||[]).map(g=>g.slug));const expected=Object.keys(require("./vendor/reviewed-games/manifest.json"));if(j.code!==0||expected.some(s=>!slugs.has(s))){console.error("New game catalog validation failed");process.exit(1)}'
 log "部署完成: commit=${BUILD_COMMIT_ID:-unknown} -> $BASE_URL"
 "${COMPOSE[@]}" ps

@@ -16,7 +16,7 @@ OUT_BASE="$ROOT_DIR/frontend/public/play"
 BUILT_JSON="$ROOT_DIR/frontend/app/data/built-games.json"
 NPM_REGISTRY="${NPM_REGISTRY:-https://registry.npmmirror.com}"
 
-DEFAULT_SLUGS=("chinese-chess" "react-tetris" "life-restart" "handle" "vue-xiuxiangame")
+DEFAULT_SLUGS=("chinese-chess" "react-tetris" "life-restart" "handle" "vue-xiuxiangame" "2048" "neon-snake" "sokoban" "sudoku" "minesweeper" "nonogram" "froggit" "freecell" "robo-rescue" "checkers")
 if [ "$#" -gt 0 ]; then
   SLUGS=("$@")
 else
@@ -203,6 +203,9 @@ for slug in "${SLUGS[@]}"; do
       ;;
     vue-xiuxiangame)
       build_vue_xiuxiangame || FAILED+=("$slug")
+      ;;
+    2048|neon-snake|sokoban|sudoku|minesweeper|nonogram|froggit|freecell|robo-rescue|checkers)
+      node "$ROOT_DIR/scripts/build-reviewed-games.mjs" "$slug" || FAILED+=("$slug")
       ;;
     *)
       echo "[WARN] 未知或尚未配置构建流程的 slug: $slug"

@@ -4,7 +4,10 @@
     "repo": "VickScarlet/lifeRestart",
     "name": "人生重开模拟器",
     "category": "文字模拟",
-    "tags": ["梗文化", "抽卡"],
+    "tags": [
+      "梗文化",
+      "抽卡"
+    ],
     "orientation": "portrait",
     "mobileReady": true,
     "playersMode": "单人",
@@ -17,7 +20,10 @@
     "repo": "antfu/handle",
     "name": "汉兜（Handle）",
     "category": "成语益智",
-    "tags": ["拼音声调", "成语"],
+    "tags": [
+      "拼音声调",
+      "成语"
+    ],
     "orientation": "portrait",
     "mobileReady": true,
     "playersMode": "单人",
@@ -30,7 +36,10 @@
     "repo": "itlwei/chess",
     "name": "中国象棋 H5",
     "category": "传统棋牌",
-    "tags": ["AI对战", "零依赖"],
+    "tags": [
+      "AI对战",
+      "零依赖"
+    ],
     "orientation": "portrait",
     "mobileReady": true,
     "playersMode": "单人",
@@ -43,7 +52,10 @@
     "repo": "chvin/react-tetris",
     "name": "俄罗斯方块",
     "category": "怀旧街机",
-    "tags": ["掌机风", "触控适配"],
+    "tags": [
+      "掌机风",
+      "触控适配"
+    ],
     "orientation": "portrait",
     "mobileReady": true,
     "playersMode": "单人",
@@ -57,7 +69,10 @@
     "repo": "setube/vue-xiuxiangame",
     "name": "我的文字修仙全靠刷",
     "category": "文字模拟",
-    "tags": ["修仙挂机", "须署名"],
+    "tags": [
+      "修仙挂机",
+      "须署名"
+    ],
     "orientation": "portrait",
     "mobileReady": true,
     "playersMode": "单人",
@@ -71,7 +86,10 @@
     "repo": "lihongxun945/gobang",
     "name": "五子棋 AI",
     "category": "传统棋牌",
-    "tags": ["人机对战", "待确认协议"],
+    "tags": [
+      "人机对战",
+      "待确认协议"
+    ],
     "orientation": "any",
     "mobileReady": true,
     "playersMode": "单人",
@@ -84,7 +102,10 @@
     "repo": "liyupi/yulegeyu",
     "name": "鱼了个鱼",
     "category": "消除合成",
-    "tags": ["叠层三消", "待确认协议"],
+    "tags": [
+      "叠层三消",
+      "待确认协议"
+    ],
     "orientation": "portrait",
     "mobileReady": true,
     "playersMode": "单人",
@@ -97,7 +118,10 @@
     "repo": "liyupi/daxigua",
     "name": "合成大西瓜",
     "category": "消除合成",
-    "tags": ["物理碰撞", "待确认协议"],
+    "tags": [
+      "物理碰撞",
+      "待确认协议"
+    ],
     "orientation": "portrait",
     "mobileReady": true,
     "playersMode": "单人",
@@ -110,7 +134,10 @@
     "repo": "mabuzai/H5-Chinese-Chess",
     "name": "中国象棋进阶版",
     "category": "传统棋牌",
-    "tags": ["残局杀法", "待确认协议"],
+    "tags": [
+      "残局杀法",
+      "待确认协议"
+    ],
     "orientation": "any",
     "mobileReady": true,
     "playersMode": "双人同屏",
@@ -123,12 +150,212 @@
     "repo": "voocel/ddz-vue",
     "name": "多人在线斗地主",
     "category": "多人联机",
-    "tags": ["需后端", "暂缓上线"],
+    "tags": [
+      "需后端",
+      "暂缓上线"
+    ],
     "orientation": "landscape",
     "mobileReady": false,
     "playersMode": "多人联机",
     "licenseStatus": "pending",
     "description": "实时在线斗地主前端，适合二期规划好友开房联机时参考。",
     "sortOrder": 100
+  },
+  {
+    "slug": "2048",
+    "name": "2048",
+    "category": "消除合成",
+    "tags": [
+      "数字合成",
+      "经典"
+    ],
+    "orientation": "portrait",
+    "mobileReady": true,
+    "playersMode": "单人",
+    "licenseStatus": "permissive",
+    "licenseOverride": "MIT",
+    "authorOverride": "Gabriele Cirulli",
+    "sourceUrl": "https://github.com/gabrielecirulli/2048",
+    "description": "滑动合并相同数字，挑战 2048。",
+    "status": "published",
+    "sortOrder": 110,
+    "repo": "gabrielecirulli/2048"
+  },
+  {
+    "slug": "neon-snake",
+    "name": "霓虹贪吃蛇",
+    "category": "怀旧街机",
+    "tags": [
+      "街机",
+      "贪吃蛇"
+    ],
+    "orientation": "any",
+    "mobileReady": true,
+    "playersMode": "单人",
+    "licenseStatus": "permissive",
+    "licenseOverride": "MIT",
+    "authorOverride": "Neon Snake contributors",
+    "sourceUrl": "https://github.com/wuli0812/neon-snake",
+    "description": "三种节奏，吞噬能量并不断增长。",
+    "status": "published",
+    "sortOrder": 120,
+    "repo": "wuli0812/neon-snake"
+  },
+  {
+    "slug": "sokoban",
+    "name": "推箱子",
+    "category": "逻辑益智",
+    "tags": [
+      "关卡",
+      "推理"
+    ],
+    "orientation": "any",
+    "mobileReady": true,
+    "playersMode": "单人",
+    "licenseStatus": "permissive",
+    "licenseOverride": "MIT",
+    "authorOverride": "DoctorLai",
+    "sourceUrl": "https://github.com/DoctorLai/sokoban-web",
+    "description": "把箱子推到目标位置，支持撤销和中文界面。",
+    "status": "published",
+    "sortOrder": 130,
+    "repo": "DoctorLai/sokoban-web"
+  },
+  {
+    "slug": "sudoku",
+    "name": "数独",
+    "category": "逻辑益智",
+    "tags": [
+      "数独",
+      "填格"
+    ],
+    "orientation": "landscape",
+    "mobileReady": false,
+    "playersMode": "单人",
+    "licenseStatus": "permissive",
+    "licenseOverride": "MIT",
+    "authorOverride": "Simon Tatham",
+    "sourceUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/",
+    "description": "在每行、列和宫格中填入不重复的数字。",
+    "status": "published",
+    "sortOrder": 140
+  },
+  {
+    "slug": "minesweeper",
+    "name": "扫雷",
+    "category": "逻辑益智",
+    "tags": [
+      "扫雷",
+      "经典"
+    ],
+    "orientation": "any",
+    "mobileReady": false,
+    "playersMode": "单人",
+    "licenseStatus": "permissive",
+    "licenseOverride": "MIT",
+    "authorOverride": "Simon Tatham",
+    "sourceUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/",
+    "description": "由数字提示推断雷的位置，挑战无猜局。",
+    "status": "published",
+    "sortOrder": 150
+  },
+  {
+    "slug": "nonogram",
+    "name": "数织",
+    "category": "逻辑益智",
+    "tags": [
+      "数织",
+      "图形推理"
+    ],
+    "orientation": "landscape",
+    "mobileReady": false,
+    "playersMode": "单人",
+    "licenseStatus": "permissive",
+    "licenseOverride": "MIT",
+    "authorOverride": "Simon Tatham",
+    "sourceUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/",
+    "description": "根据行列数字填格，还原图案。",
+    "status": "published",
+    "sortOrder": 160
+  },
+  {
+    "slug": "froggit",
+    "name": "青蛙过河",
+    "category": "怀旧街机",
+    "tags": [
+      "反应",
+      "闯关"
+    ],
+    "orientation": "landscape",
+    "mobileReady": false,
+    "playersMode": "单人",
+    "licenseStatus": "permissive",
+    "licenseOverride": "MIT",
+    "authorOverride": "Frank Force",
+    "sourceUrl": "https://github.com/KilledByAPixel/LittleJSArcade/blob/main/games/froggit.html",
+    "description": "控制青蛙跨越道路与河流。",
+    "status": "published",
+    "sortOrder": 170,
+    "repo": "KilledByAPixel/LittleJSArcade"
+  },
+  {
+    "slug": "freecell",
+    "name": "空当接龙",
+    "category": "传统棋牌",
+    "tags": [
+      "纸牌",
+      "单人"
+    ],
+    "orientation": "landscape",
+    "mobileReady": false,
+    "playersMode": "单人",
+    "licenseStatus": "permissive",
+    "licenseOverride": "MIT",
+    "authorOverride": "Frank Force",
+    "sourceUrl": "https://github.com/KilledByAPixel/LittleJSArcade/blob/main/games/freecell.html",
+    "description": "运用空闲单元整理纸牌，完成四个花色。",
+    "status": "published",
+    "sortOrder": 180,
+    "repo": "KilledByAPixel/LittleJSArcade"
+  },
+  {
+    "slug": "robo-rescue",
+    "name": "机器人大救援",
+    "category": "怀旧街机",
+    "tags": [
+      "动作",
+      "闯关"
+    ],
+    "orientation": "landscape",
+    "mobileReady": false,
+    "playersMode": "单人",
+    "licenseStatus": "permissive",
+    "licenseOverride": "MIT",
+    "authorOverride": "Frank Force",
+    "sourceUrl": "https://github.com/KilledByAPixel/LittleJSArcade/blob/main/games/roboRescue.html",
+    "description": "操控机器人探索并完成救援任务。",
+    "status": "published",
+    "sortOrder": 190,
+    "repo": "KilledByAPixel/LittleJSArcade"
+  },
+  {
+    "slug": "checkers",
+    "name": "西洋跳棋",
+    "category": "传统棋牌",
+    "tags": [
+      "棋盘",
+      "人机对战"
+    ],
+    "orientation": "any",
+    "mobileReady": false,
+    "playersMode": "人机/双人同屏",
+    "licenseStatus": "permissive",
+    "licenseOverride": "MIT",
+    "authorOverride": "Frank Force",
+    "sourceUrl": "https://github.com/KilledByAPixel/LittleJSArcade/blob/main/games/checkers.html",
+    "description": "在棋盘上移动和跳吃棋子，支持人机和同屏对战。",
+    "status": "published",
+    "sortOrder": 200,
+    "repo": "KilledByAPixel/LittleJSArcade"
   }
 ]

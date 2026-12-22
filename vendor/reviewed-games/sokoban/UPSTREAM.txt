@@ -1,0 +1,1 @@
+DoctorLai · MIT · https://github.com/DoctorLai/sokoban-web · commit eff870ab921a26bf745ab371f6e4091c33abc7e6. Built with Vite 8.4.4 using committed lock; advertising and analytics disabled before build; simplified Chinese entry and local CSP.

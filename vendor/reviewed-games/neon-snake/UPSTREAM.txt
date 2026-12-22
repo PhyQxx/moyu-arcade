@@ -1,0 +1,1 @@
+Neon Snake contributors · MIT · https://github.com/wuli0812/neon-snake · commit 67c0e35b5ab82ed7ffc872243d6b8c8ce9dd6512. Changes: local-content CSP.

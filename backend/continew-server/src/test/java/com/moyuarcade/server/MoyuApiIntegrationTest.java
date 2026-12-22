@@ -53,7 +53,7 @@ class MoyuApiIntegrationTest {
     void publicCatalogAndAdminToggleVisibilityImmediately() throws Exception {
         mvc.perform(get("/api/v1/games"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data", hasSize(5)))
+                .andExpect(jsonPath("$.data", hasSize(15)))
                 .andExpect(jsonPath("$.data[0].slug").value("life-restart"));
 
         mvc.perform(get("/api/v1/games").param("category", "成语益智"))
@@ -75,7 +75,7 @@ class MoyuApiIntegrationTest {
 
             mvc.perform(get("/api/v1/games"))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data", hasSize(4)));
+                    .andExpect(jsonPath("$.data", hasSize(14)));
 
             mvc.perform(get("/api/v1/games/handle"))
                     .andExpect(status().isNotFound());
@@ -89,7 +89,7 @@ class MoyuApiIntegrationTest {
 
         mvc.perform(get("/api/v1/games"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data", hasSize(5)));
+                .andExpect(jsonPath("$.data", hasSize(15)));
     }
 
     @Test

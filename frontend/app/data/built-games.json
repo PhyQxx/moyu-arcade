@@ -1,7 +1,17 @@
 [
+  "2048",
+  "checkers",
   "chinese-chess",
+  "freecell",
+  "froggit",
   "handle",
   "life-restart",
+  "minesweeper",
+  "neon-snake",
+  "nonogram",
   "react-tetris",
+  "robo-rescue",
+  "sokoban",
+  "sudoku",
   "vue-xiuxiangame"
 ]

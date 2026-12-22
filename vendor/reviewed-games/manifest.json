@@ -1,0 +1,96 @@
+{
+  "2048": {
+    "LICENSE.txt": "57e12c39a6ad9d98b2e451065bfdfbd15fc9e0c2ed3bf4dc1d09acab41ff02fc",
+    "UPSTREAM.txt": "d3a18d7bbc761e348c06646f395ad79b3b3dd89582af25f8d03db765a974da2a",
+    "index.html": "581f182fca7772ae2c40189f2008f94e177fcbca2ce485d1aa1ec0b2218bf71c",
+    "js/animframe_polyfill.js": "b97db8f8973c6c883d415e376f15ba657971e5704c8ecfd62e62a9adfec2792e",
+    "js/application.js": "5fc43863225b371c458615ef431fac73003546f437aa32026641de48817bd27a",
+    "js/bind_polyfill.js": "90e671a58a24122ffac4fc28b9a967a3769398c906c348568bf731118d7fdf52",
+    "js/classlist_polyfill.js": "6abb09a37567fb3735e95d7096d30a01190a8eee016c781d51ae6b8b037261cd",
+    "js/game_manager.js": "b02baa6b75f8c8cad8606e680b6f73b7c843c61e3a643ee48410022499a649f0",
+    "js/grid.js": "169428f5ff7f726c38112fcf1c918028cbca3a1d9f9239838fbc7eb4396b9f9a",
+    "js/html_actuator.js": "67b796d4f640b927e517b2281f8230c4f65c08b07558001e2c0dc9ea2e2145cf",
+    "js/keyboard_input_manager.js": "7d579ab5b67dddf339cf28a7d06e4e24eca08b0187204ce352d67c49ae1e48de",
+    "js/local_storage_manager.js": "8e12c6a9aa34097c0b634b1f6690da091b1b4ac158ff914097a8ac83c86b5bc6",
+    "js/tile.js": "13699e51d62179a6d36874108831a29901a98d6e11329918e64cfb5ee82d58e3",
+    "style/main.css": "d72e1a961cf19a56d1cc2d3b25c841814faf9fa1508278d4d8f3212219fb5317"
+  },
+  "neon-snake": {
+    "LICENSE": "e2ff3d37f95e57bed15d6aee94c8e6e1ca41902363fb6bce3d45e98ab0c4b18d",
+    "UPSTREAM.txt": "b53f845fc3742bb785e100588f87b751aaf09cc19fa0f7f9d84ce38215f93f61",
+    "favicon.svg": "6adf2766e50dd3b566ca223333f07a1578266eaad2c3bd908fd800636b9d0c92",
+    "index.html": "c09cc8813bb2ba8ec4132af849c657bb0d116a78d4f0b35bfb824975cd82afb3",
+    "src/game-core.js": "3321098691a1fbd1d726964411e4b8278c32a6701d2a67da89ed3d0c53a31ea7",
+    "src/main.js": "a96a3100abfc1b58bac2508f478da4ae673e02bdac55d9d9f7f2ed350a32ac0d",
+    "styles.css": "8e4f2231f22cf9ad9c198e800f8011a606dcddd9cc61cdee581ca6b82757d409"
+  },
+  "sokoban": {
+    "LICENSE": "e5edff36766bb445ebb0e748c521dc89899479b7f8ee850c71f468af79352649",
+    "UPSTREAM.txt": "921db4006769bb76d617318d70560697f706912d3e1331a6cb69e301ca910ea2",
+    "assets/main-BIhWMCle.css": "b26112b5adcb230dd23fe3b2c17521f425068bba6622cddbfff3e22f53161265",
+    "assets/main-mSCtR0tr.js": "ebc0aeb515c91003edb105a4728f34d8802a9b5872b30ecc7a0ddb6de82e5301",
+    "en.html": "a5d323f23e0f95f1da543bbd3f0e46c73ccff1a035b7b77f67124de251c01a9b",
+    "index.html": "932e367fbde26d86d327c8de79288e6bc42d1ba0f559db0ac091333dc3a0e927"
+  },
+  "sudoku": {
+    "LICENSE.html": "ba0316eda7189c28bfd50c4dc7b5692f31d8a5a254fea2a16bde31be29d52062",
+    "UPSTREAM.txt": "e3019b1bbb7021f7c7b5cba3e2946735c45177b6baaca196a2c4dc5c3d397ffe",
+    "index.html": "87465439336dcc1f8fda790e4b9c367407535f66c4987396f3553753bc6f3328",
+    "instructions.html": "6c497b5e6c974712b5d28ccfc0e8891b173a6e9a3c27077715dc40039d2fd8bb",
+    "solo.js": "d6665236a49266be8f1bf1c7468c8c6f09198846cca8d720080b338d9e8bddee",
+    "solo.wasm": "7c8d33733ddd33e57a0edc6636a9fe79b77dd7416b0ab9c756017d9ae11e5439"
+  },
+  "minesweeper": {
+    "LICENSE.html": "ba0316eda7189c28bfd50c4dc7b5692f31d8a5a254fea2a16bde31be29d52062",
+    "UPSTREAM.txt": "b359d36a50b3400a53c58e73dfba9eb67fbe5566e59da2935c0927a99c1ba98f",
+    "index.html": "87c60fe8722cf8fec022f3064c4d973d4aef01a60ad4aa85b1a0e79660f39898",
+    "instructions.html": "a03b6f771c768936677bb6d0efa2d0bb3d9f771a431144f8089fcb79e97d1342",
+    "mines.js": "f57c608b553106d2fd077b3a78c3689b6b0238f4e27dbbf0304126abb3c4fbcc",
+    "mines.wasm": "d8a61b99232d435b81c7e00846d47d547630c4943b72f8a019c075220b82fac2"
+  },
+  "nonogram": {
+    "LICENSE.html": "ba0316eda7189c28bfd50c4dc7b5692f31d8a5a254fea2a16bde31be29d52062",
+    "UPSTREAM.txt": "bcc7a27d24c822e32c0ee42d307e7fdfa0da28c19557114a9640ec11cc22af11",
+    "index.html": "b408f8359d01c9d361a3cbe6c746f190d3440e6487cf51926f82c2d10fdd1c0f",
+    "instructions.html": "2a47b2dc5908efa7eece237c59b92a1229f0c06b9eb10eadf4b42b6244823251",
+    "pattern.js": "a6196a52bed20f6352de126dba87b0f39814ef4bd338f78fc147eb2becc5be83",
+    "pattern.wasm": "cd9208d52e92a37fbff8e8ae0e4af49eaf4a0fbedbce03844567d5e9df534c21"
+  },
+  "froggit": {
+    "LICENSE": "c88188d58389fe50cacc713ba867fc9f2f0904de06971af625541388bbd0c162",
+    "UPSTREAM.txt": "2184cc0845635cb7578f4a8787f400d963e581488782ac12feb6f0863fa19fea",
+    "dist/littlejs.release.js": "b1cfbe6f21355f9aebc3bbe23a405a4acf9dee77130d4d8c06358c32519b8ebe",
+    "index.html": "6ea304adf79de8cbac9785f3a4252891de317a0fee46002b81fc5a1d372da7a7",
+    "templates/gameFx.js": "bae42bcd56d15f222a332ee53f00b047eee03159eae5958df55d602c5acb83c7",
+    "templates/menus.js": "d9146c657de513f05cca1494bb9209020e313912246c18d27276128b3f58676c",
+    "templates/textureGenerator.js": "56d9e240f74db76d961697559dec4b044219ee8b3162a7f1bcff25225783874b"
+  },
+  "freecell": {
+    "LICENSE": "c88188d58389fe50cacc713ba867fc9f2f0904de06971af625541388bbd0c162",
+    "UPSTREAM.txt": "059f1bbbbca86036c5b502ba9e5543b970efc7ce7227592729ab20aec0b7ddce",
+    "dist/littlejs.release.js": "b1cfbe6f21355f9aebc3bbe23a405a4acf9dee77130d4d8c06358c32519b8ebe",
+    "index.html": "f54df8227035551cf594d5b988e476d058f916e5284c7a82d922a8862fa8d94f",
+    "templates/cards.js": "2fb4811b2ce7e6b9f35de63b4972a492e7297e06e578cb212ba555c7cdcc592e",
+    "templates/gameFx.js": "bae42bcd56d15f222a332ee53f00b047eee03159eae5958df55d602c5acb83c7",
+    "templates/menus.js": "d9146c657de513f05cca1494bb9209020e313912246c18d27276128b3f58676c",
+    "templates/textureGenerator.js": "56d9e240f74db76d961697559dec4b044219ee8b3162a7f1bcff25225783874b"
+  },
+  "robo-rescue": {
+    "LICENSE": "c88188d58389fe50cacc713ba867fc9f2f0904de06971af625541388bbd0c162",
+    "UPSTREAM.txt": "25378ae750cf188b9c504583e019e2f90342a239e2bbb6fdfd883b88e97d6968",
+    "dist/littlejs.release.js": "b1cfbe6f21355f9aebc3bbe23a405a4acf9dee77130d4d8c06358c32519b8ebe",
+    "index.html": "89185433693a4305c02c26daf91b92a3ad92ece41355140a84b69125ce25a3e7",
+    "templates/gameFx.js": "bae42bcd56d15f222a332ee53f00b047eee03159eae5958df55d602c5acb83c7",
+    "templates/menus.js": "d9146c657de513f05cca1494bb9209020e313912246c18d27276128b3f58676c"
+  },
+  "checkers": {
+    "LICENSE": "c88188d58389fe50cacc713ba867fc9f2f0904de06971af625541388bbd0c162",
+    "UPSTREAM.txt": "7355c721b5fb651c1e088428d2f78d5eab19d5437fd27f5bf108400ac7cbbe77",
+    "dist/littlejs.release.js": "b1cfbe6f21355f9aebc3bbe23a405a4acf9dee77130d4d8c06358c32519b8ebe",
+    "index.html": "852f94c5060ef003380e5c3afd505676bd6db431c20e7e9ddd54ac971829561f",
+    "templates/gameAI.js": "1661593e1fd1ef66f8c2298be3ac2eade83add123f5a8a91b66d87cb4be90554",
+    "templates/gameFx.js": "bae42bcd56d15f222a332ee53f00b047eee03159eae5958df55d602c5acb83c7",
+    "templates/menus.js": "d9146c657de513f05cca1494bb9209020e313912246c18d27276128b3f58676c",
+    "templates/textureGenerator.js": "56d9e240f74db76d961697559dec4b044219ee8b3162a7f1bcff25225783874b"
+  }
+}

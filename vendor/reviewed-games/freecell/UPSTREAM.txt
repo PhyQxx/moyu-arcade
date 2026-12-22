@@ -1,0 +1,1 @@
+LittleJS Arcade by Frank Force · MIT · https://github.com/KilledByAPixel/LittleJSArcade · commit d9d874adc8e898d31b7d6689c9c25974e191d983 · games/freecell.html; engine LittleJS release. Changes: relocated script paths, fixed engine selection, local-content CSP. No Twemoji font shipped.

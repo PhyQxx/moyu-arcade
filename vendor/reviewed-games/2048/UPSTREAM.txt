@@ -1,0 +1,1 @@
+Original game: Gabriele Cirulli · MIT · https://github.com/gabrielecirulli/2048 · commit 478b6ec346e3787f589e4af751378d06ded4cbbc. Changes: removed bundled font and icon assets; corrected hosted-copy attribution; added local-content CSP.

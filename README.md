@@ -31,7 +31,7 @@ Completed milestones: Phase 1 (front-end lobby + real sub-games), Phase 2 (batch
 
 ## Highlights
 
-- **Instant play**: 5 open-source games wired in as sandboxed builds under `/play/<slug>/` — click a card and play, nothing to install.
+- **Instant play**: 15 open-source games wired in as sandboxed builds under `/play/<slug>/` — click a card and play, nothing to install.
 - **Easy discovery**: category/tag filters, keyword search, one-click random game, detail pages with upstream repo and license info.
 - **Favorites & recently played**: work locally for guests; cloud sync with local-record merging for signed-in users.
 - **Boss key**: hotkeys such as `Esc` trigger a disguise page (spreadsheet / document / image) and mute the game; custom presets and work screenshots supported (screenshots stay in browser localStorage, never uploaded).
@@ -51,6 +51,8 @@ Completed milestones: Phase 1 (front-end lobby + real sub-games), Phase 2 (batch
 | 中国象棋 H5 (Chinese Chess) | Board game | MIT | `itlwei/chess` |
 | 俄罗斯方块 (Tetris) | Retro arcade | Apache-2.0 | `chvin/react-tetris` |
 | 我的文字修仙全靠刷 (Xianxia idle) | Text simulation | Custom (attribution required) | `setube/vue-xiuxiangame` |
+
+**Batch 2:** 2048, Neon Snake, Sokoban, Sudoku, Minesweeper, Nonogram, Froggit, FreeCell, Robo Rescue, Checkers (MIT). See [upstream sources and integration notes](docs/GAME-CANDIDATES.md). Earlier screenshots remain representative of the initial release.
 
 ## Screenshots & Docs
 

@@ -1,0 +1,1 @@
+Simon Tatham Portable Puzzle Collection · MIT · source https://git.tartarus.org/simon/puzzles.git · official web artifact version 20261129.8291b01 from https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html. Changes: local-content CSP, responsive viewport, linked author documentation. License: LICENSE.html.

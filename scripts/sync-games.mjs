@@ -57,14 +57,14 @@ async function main() {
   const results = [];
   for (const item of sources) {
     let meta = {
-      author: item.repo.split('/')[0] || '',
+      author: item.authorOverride || item.repo?.split('/')[0] || '',
       license: item.licenseOverride || '待确认',
       repoStars: 0,
       repoUpdatedAt: null
     };
 
     try {
-      const fetched = await fetchRepoMeta(item.repo);
+      const fetched = item.repo ? await fetchRepoMeta(item.repo) : meta;
       meta = {
         ...fetched,
         license: item.licenseOverride || fetched.license
@@ -86,8 +86,8 @@ async function main() {
       orientation: item.orientation || 'any',
       mobileReady: item.mobileReady ?? true,
       playersMode: item.playersMode || '单人',
-      author: meta.author,
-      sourceUrl: `https://github.com/${item.repo}`,
+      author: item.authorOverride || meta.author,
+      sourceUrl: item.sourceUrl || `https://github.com/${item.repo}`,
       license: meta.license,
       licenseStatus: item.licenseStatus || 'pending',
       status: item.status || (item.licenseStatus === 'pending' ? 'draft' : 'published'),
